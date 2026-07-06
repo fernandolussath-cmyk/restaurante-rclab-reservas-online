@@ -91,10 +91,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "R Club Reencontro — Restaurante & Espaço de Lazer no Cuito" },
       { name: "description", content: "Restaurante, take-away, parque infantil, música ao vivo e eventos no Cuito, Bié. Reserve a sua mesa." },
       { name: "author", content: "R Club Reencontro" },
-      { property: "og:title", content: "R Club Reencontro — Restaurante & Espaço de Lazer" },
-      { property: "og:description", content: "Boa gastronomia, lazer, diversão e conforto para toda a família. Cuito, Bié — Angola." },
+      { property: "og:title", content: "R Club Reencontro — Restaurante & Espaço de Lazer no Cuito" },
+      { property: "og:description", content: "Restaurante, take-away, parque infantil, música ao vivo e eventos no Cuito, Bié. Reserve a sua mesa." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "R Club Reencontro — Restaurante & Espaço de Lazer no Cuito" },
+      { name: "twitter:description", content: "Restaurante, take-away, parque infantil, música ao vivo e eventos no Cuito, Bié. Reserve a sua mesa." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/3898b23a-7a9d-454a-97fc-4b66273005e6/id-preview-ac9aacc9--923dba5b-d788-4870-95b2-e6e23fcd31e2.lovable.app-1783345501177.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/3898b23a-7a9d-454a-97fc-4b66273005e6/id-preview-ac9aacc9--923dba5b-d788-4870-95b2-e6e23fcd31e2.lovable.app-1783345501177.png" },
     ],
     links: [
       {
