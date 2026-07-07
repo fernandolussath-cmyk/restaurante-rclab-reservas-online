@@ -1,4 +1,5 @@
-export const WHATSAPP_NUMBER = "244923684631";
+export const WHATSAPP_NUMBER = "244931243054";
+export const SUPPORT_EMAIL = "fernandolussath@gmail.com";
 export const RESTAURANT_NAME = "R Club Reencontro";
 export const RESTAURANT_ADDRESS = "Rua Serpa Pinto, Cuito – Bié, Angola";
 
