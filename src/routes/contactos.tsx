@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { MapPin, Phone, Clock, MessageCircle } from "lucide-react";
+import { MapPin, Phone, Clock, MessageCircle, Mail } from "lucide-react";
 import { waLink } from "@/lib/whatsapp";
 
 export const Route = createFileRoute("/contactos")({
@@ -27,7 +27,8 @@ function ContactosPage() {
         <div className="mx-auto grid max-w-6xl gap-8 px-4 md:grid-cols-2">
           <div className="space-y-4">
             <Card icon={<MapPin className="h-5 w-5" />} title="Endereço" text="Rua Serpa Pinto, Cuito – Bié, Angola" />
-            <Card icon={<Phone className="h-5 w-5" />} title="Telefone / WhatsApp" text="+244 923 684 631" href="tel:+244923684631" />
+            <Card icon={<Phone className="h-5 w-5" />} title="Telefone / WhatsApp" text="+244 931 243 054" href="tel:+244931243054" />
+            <Card icon={<Mail className="h-5 w-5" />} title="Email" text="fernandolussath@gmail.com" href="mailto:fernandolussath@gmail.com" />
             <Card icon={<Clock className="h-5 w-5" />} title="Horário" text="Todos os dias · 10h – 23h" />
             <a
               href={waLink("Olá! Gostaria de mais informações.")}

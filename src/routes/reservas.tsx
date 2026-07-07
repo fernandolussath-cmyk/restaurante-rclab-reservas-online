@@ -59,7 +59,7 @@ function ReservasPage() {
         <div className="mx-auto max-w-3xl px-4 text-center">
           <p className="text-xs uppercase tracking-[0.3em] text-gold">Reservas</p>
           <h1 className="mt-3 font-display text-4xl md:text-6xl">Reserve a sua mesa</h1>
-          <p className="mx-auto mt-4 max-w-xl text-white/70">Confirmamos a sua reserva rapidamente via WhatsApp: +244 923 684 631.</p>
+          <p className="mx-auto mt-4 max-w-xl text-white/70">Confirmamos a sua reserva rapidamente via WhatsApp: +244 931 243 054.</p>
         </div>
       </section>
       <section className="py-16">

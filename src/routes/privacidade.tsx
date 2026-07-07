@@ -22,7 +22,7 @@ function Priv() {
       <h2 className="mt-8 font-display text-2xl">Dados recolhidos</h2>
       <p className="text-muted-foreground">Nome, telefone, email (opcional) e detalhes do pedido/reserva.</p>
       <h2 className="mt-8 font-display text-2xl">Contacto</h2>
-      <p className="text-muted-foreground">Para questões relacionadas com privacidade, contacte-nos pelo WhatsApp +244 923 684 631.</p>
+      <p className="text-muted-foreground">Para questões relacionadas com privacidade, contacte-nos pelo WhatsApp +244 931 243 054 ou por email fernandolussath@gmail.com.</p>
     </article>
   );
 }

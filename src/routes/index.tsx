@@ -202,7 +202,7 @@ export default function Home() {
           </div>
           <div className="grid gap-4 rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur">
             <InfoRow icon={<MapPin className="h-5 w-5 text-gold" />} title="Morada" text="Rua Serpa Pinto, Cuito – Bié" />
-            <InfoRow icon={<Phone className="h-5 w-5 text-gold" />} title="WhatsApp" text="+244 923 684 631" />
+            <InfoRow icon={<Phone className="h-5 w-5 text-gold" />} title="WhatsApp" text="+244 931 243 054" />
             <InfoRow icon={<Clock className="h-5 w-5 text-gold" />} title="Horário" text="Todos os dias · 10h – 23h" />
             <div className="flex gap-2 pt-2">
               <Link to="/reservas" className="flex-1 rounded-full bg-gold px-4 py-2.5 text-center text-sm font-semibold text-gold-foreground">Reservar</Link>
