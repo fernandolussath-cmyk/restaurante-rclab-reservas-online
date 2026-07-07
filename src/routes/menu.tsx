@@ -30,7 +30,10 @@ function MenuPage() {
   const add = useCart((s) => s.add);
 
   const cats = ["Todos", ...MENU_CATEGORIES];
-  const items = cat === "Todos" ? data : data.filter((i) => i.category === cat);
+  const norm = (s: string) =>
+    s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+  const items =
+    cat === "Todos" ? data : data.filter((i) => norm(i.category) === norm(cat));
 
   return (
     <div>
