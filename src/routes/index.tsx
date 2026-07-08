@@ -81,6 +81,9 @@ export default function Home() {
             <Link to="/reservas" className="rounded-full border border-white/30 bg-white/5 px-6 py-3 text-sm font-semibold backdrop-blur transition hover:border-gold hover:text-gold">
               Reservar Mesa
             </Link>
+            <Link to="/recreacao" className="rounded-full border border-white/30 bg-white/5 px-6 py-3 text-sm font-semibold backdrop-blur transition hover:border-gold hover:text-gold">
+              Espaço Recreação
+            </Link>
             <a
               href={waLink("Olá! Gostaria de falar convosco.")}
               target="_blank"
