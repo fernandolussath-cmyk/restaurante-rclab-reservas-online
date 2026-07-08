@@ -1,4 +1,4 @@
-import type { MenuItem, EventItem, Announcement } from "./sheets-types";
+import type { MenuItem, EventItem, Announcement, RecreationItem } from "./sheets-types";
 
 export const SEED_MENU: MenuItem[] = [
   { id: "m1", name: "Sopa do Dia", description: "Sopa caseira preparada diariamente.", category: "Sopas", price: 1000, image: "", available: true },
@@ -29,4 +29,13 @@ export const SEED_ANNOUNCEMENTS: Announcement[] = [
   { text: "Espaço Familiar com Parque Infantil", icon: "👨‍👩‍👧", active: true },
   { text: "Transmissão de Jogos", icon: "⚽", active: true },
   { text: "Promoções Especiais", icon: "🎉", active: true },
+];
+
+export const SEED_RECREATION: RecreationItem[] = [
+  { id: "r1", name: "Comboio Infantil", description: "Passeio no famoso comboio do R Club.", category: "Comboios", price: 500, image: "", available: true },
+  { id: "r2", name: "Carro Elétrico", description: "Mini carro elétrico para as crianças conduzirem em segurança.", category: "Carros", price: 800, image: "", available: true },
+  { id: "r3", name: "Mota Elétrica", description: "Mota eléctrica infantil, perfeita para pequenas aventuras.", category: "Motas", price: 800, image: "", available: true },
+  { id: "r4", name: "Insuflável Grande", description: "Castelo insuflável para festas e brincadeiras em grupo.", category: "Insufláveis", price: 3000, image: "", available: true },
+  { id: "r5", name: "Karting Infantil", description: "Karts a pedal para corridas divertidas no jardim.", category: "Carros", price: 600, image: "", available: true },
+  { id: "r6", name: "Trotinete", description: "Trotinetes para explorar os espaços verdes.", category: "Outros", price: 400, image: "", available: true },
 ];
