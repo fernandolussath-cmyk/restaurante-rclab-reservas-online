@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SobreRouteImport } from './routes/sobre'
 import { Route as ReservasRouteImport } from './routes/reservas'
+import { Route as RecreacaoRouteImport } from './routes/recreacao'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as MenuRouteImport } from './routes/menu'
 import { Route as GaleriaRouteImport } from './routes/galeria'
@@ -27,6 +28,11 @@ const SobreRoute = SobreRouteImport.update({
 const ReservasRoute = ReservasRouteImport.update({
   id: '/reservas',
   path: '/reservas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RecreacaoRoute = RecreacaoRouteImport.update({
+  id: '/recreacao',
+  path: '/recreacao',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacidadeRoute = PrivacidadeRouteImport.update({
@@ -73,6 +79,7 @@ export interface FileRoutesByFullPath {
   '/galeria': typeof GaleriaRoute
   '/menu': typeof MenuRoute
   '/privacidade': typeof PrivacidadeRoute
+  '/recreacao': typeof RecreacaoRoute
   '/reservas': typeof ReservasRoute
   '/sobre': typeof SobreRoute
 }
@@ -84,6 +91,7 @@ export interface FileRoutesByTo {
   '/galeria': typeof GaleriaRoute
   '/menu': typeof MenuRoute
   '/privacidade': typeof PrivacidadeRoute
+  '/recreacao': typeof RecreacaoRoute
   '/reservas': typeof ReservasRoute
   '/sobre': typeof SobreRoute
 }
@@ -96,6 +104,7 @@ export interface FileRoutesById {
   '/galeria': typeof GaleriaRoute
   '/menu': typeof MenuRoute
   '/privacidade': typeof PrivacidadeRoute
+  '/recreacao': typeof RecreacaoRoute
   '/reservas': typeof ReservasRoute
   '/sobre': typeof SobreRoute
 }
@@ -109,6 +118,7 @@ export interface FileRouteTypes {
     | '/galeria'
     | '/menu'
     | '/privacidade'
+    | '/recreacao'
     | '/reservas'
     | '/sobre'
   fileRoutesByTo: FileRoutesByTo
@@ -120,6 +130,7 @@ export interface FileRouteTypes {
     | '/galeria'
     | '/menu'
     | '/privacidade'
+    | '/recreacao'
     | '/reservas'
     | '/sobre'
   id:
@@ -131,6 +142,7 @@ export interface FileRouteTypes {
     | '/galeria'
     | '/menu'
     | '/privacidade'
+    | '/recreacao'
     | '/reservas'
     | '/sobre'
   fileRoutesById: FileRoutesById
@@ -143,6 +155,7 @@ export interface RootRouteChildren {
   GaleriaRoute: typeof GaleriaRoute
   MenuRoute: typeof MenuRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
+  RecreacaoRoute: typeof RecreacaoRoute
   ReservasRoute: typeof ReservasRoute
   SobreRoute: typeof SobreRoute
 }
@@ -161,6 +174,13 @@ declare module '@tanstack/react-router' {
       path: '/reservas'
       fullPath: '/reservas'
       preLoaderRoute: typeof ReservasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/recreacao': {
+      id: '/recreacao'
+      path: '/recreacao'
+      fullPath: '/recreacao'
+      preLoaderRoute: typeof RecreacaoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacidade': {
@@ -223,6 +243,7 @@ const rootRouteChildren: RootRouteChildren = {
   GaleriaRoute: GaleriaRoute,
   MenuRoute: MenuRoute,
   PrivacidadeRoute: PrivacidadeRoute,
+  RecreacaoRoute: RecreacaoRoute,
   ReservasRoute: ReservasRoute,
   SobreRoute: SobreRoute,
 }
