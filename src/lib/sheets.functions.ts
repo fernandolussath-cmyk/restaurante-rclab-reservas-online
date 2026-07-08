@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
-import type { MenuItem, EventItem, Announcement } from "./sheets-types";
-import { SEED_ANNOUNCEMENTS, SEED_EVENTS, SEED_MENU } from "./seed-data";
+import type { MenuItem, EventItem, Announcement, RecreationItem } from "./sheets-types";
+import { SEED_ANNOUNCEMENTS, SEED_EVENTS, SEED_MENU, SEED_RECREATION } from "./seed-data";
 
 const GATEWAY = "https://connector-gateway.lovable.dev/google_sheets/v4";
 
@@ -95,5 +95,28 @@ export const getAnnouncements = createServerFn({ method: "GET" }).handler(async 
   } catch (e) {
     console.error("[ann] fallback to seed:", e);
     return SEED_ANNOUNCEMENTS;
+  }
+});
+
+export const getRecreation = createServerFn({ method: "GET" }).handler(async (): Promise<RecreationItem[]> => {
+  const id = process.env.MENU_SPREADSHEET_ID;
+  if (!id) return SEED_RECREATION;
+  try {
+    const rows = await readRange(id, "Recreacao!A2:F1000");
+    if (!rows.length) return SEED_RECREATION;
+    return rows
+      .filter((r) => r[0])
+      .map((r, i): RecreationItem => ({
+        id: `r${i}`,
+        name: r[0] ?? "",
+        description: r[1] ?? "",
+        category: r[2] ?? "Outros",
+        price: parseNum(r[3]),
+        image: r[4] ?? "",
+        available: parseBool(r[5]),
+      }));
+  } catch (e) {
+    console.error("[recreation] fallback to seed:", e);
+    return SEED_RECREATION;
   }
 });
