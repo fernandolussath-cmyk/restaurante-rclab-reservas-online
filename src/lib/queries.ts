@@ -1,5 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
-import { getAnnouncements, getEvents, getMenuItems } from "./sheets.functions";
+import { getAnnouncements, getEvents, getMenuItems, getRecreation } from "./sheets.functions";
 
 export const menuQueryOptions = queryOptions({
   queryKey: ["menu"],
@@ -16,5 +16,11 @@ export const eventsQueryOptions = queryOptions({
 export const announcementsQueryOptions = queryOptions({
   queryKey: ["announcements"],
   queryFn: () => getAnnouncements(),
+  staleTime: 60_000,
+});
+
+export const recreationQueryOptions = queryOptions({
+  queryKey: ["recreation"],
+  queryFn: () => getRecreation(),
   staleTime: 60_000,
 });
