@@ -23,6 +23,16 @@ export interface Announcement {
   active: boolean;
 }
 
+export interface RecreationItem {
+  id: string;
+  name: string;
+  description: string;
+  category: string;
+  price: number;
+  image: string;
+  available: boolean;
+}
+
 export const MENU_CATEGORIES = [
   "Sopas",
   "Pratos Principais",
