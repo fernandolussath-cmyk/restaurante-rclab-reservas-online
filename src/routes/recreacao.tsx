@@ -1,9 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { Baby, Train, Car, Bike } from "lucide-react";
+import { Baby, Train, Car, Bike, Plus } from "lucide-react";
 import { recreationQueryOptions } from "@/lib/queries";
-import { formatKz, waLink } from "@/lib/whatsapp";
+import { formatKz } from "@/lib/whatsapp";
+import { useCart } from "@/lib/cart-store";
+import { toast } from "sonner";
+import { Toaster } from "@/components/ui/sonner";
 import kids from "@/assets/kids.jpg";
 
 export const Route = createFileRoute("/recreacao")({
@@ -29,6 +32,7 @@ const iconFor = (cat: string) => {
 
 function RecreacaoPage() {
   const { data } = useSuspenseQuery(recreationQueryOptions);
+  const add = useCart((s) => s.add);
   const categories = useMemo(() => {
     const set = new Set<string>();
     data.forEach((r) => set.add(r.category || "Outros"));
@@ -39,6 +43,7 @@ function RecreacaoPage() {
 
   return (
     <div>
+      <Toaster position="bottom-center" />
       <section className="relative overflow-hidden bg-primary py-20 text-white">
         <img src={kids} alt="" className="absolute inset-0 h-full w-full object-cover opacity-20" />
         <div className="relative mx-auto max-w-4xl px-4 text-center">
@@ -71,7 +76,6 @@ function RecreacaoPage() {
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {items.map((r) => {
               const Icon = iconFor(r.category);
-              const msg = `Olá! Gostaria de reservar: *${r.name}* (${formatKz(r.price)}) no espaço de recreação do R Club Reencontro.`;
               return (
                 <article key={r.id} className="group overflow-hidden rounded-2xl border bg-card shadow-sm transition hover:shadow-xl">
                   <div className="relative h-48 overflow-hidden bg-secondary">
@@ -93,14 +97,15 @@ function RecreacaoPage() {
                     </div>
                     <p className="mt-2 text-sm text-muted-foreground">{r.description}</p>
                     {r.available ? (
-                      <a
-                        href={waLink(msg)}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="mt-4 inline-block rounded-full bg-primary px-5 py-2 text-sm font-semibold text-white transition hover:bg-gold hover:text-gold-foreground"
+                      <button
+                        onClick={() => {
+                          add({ id: r.id, name: r.name, price: r.price, image: r.image });
+                          toast.success(`${r.name} adicionado ao carrinho`);
+                        }}
+                        className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-primary px-5 py-2 text-sm font-semibold text-white transition hover:bg-gold hover:text-gold-foreground"
                       >
-                        Reservar via WhatsApp
-                      </a>
+                        <Plus className="h-4 w-4" /> Adicionar ao carrinho
+                      </button>
                     ) : (
                       <span className="mt-4 inline-block rounded-full border px-5 py-2 text-sm text-muted-foreground">Indisponível</span>
                     )}
