@@ -19,7 +19,7 @@ const schema = z.object({
   nome: z.string().trim().min(2).max(80),
   telefone: z.string().trim().min(6).max(20),
   email: z.string().trim().email().optional().or(z.literal("")),
-  tipo: z.enum(["Restaurante", "Take Away"]),
+  tipo: z.enum(["Restaurante", "Take Away", "Recreação"]),
   data: z.string().min(1),
   hora: z.string().min(1),
   observacoes: z.string().max(500).optional(),
@@ -37,8 +37,11 @@ function CheckoutPage() {
     return (
       <div className="mx-auto max-w-xl px-4 py-24 text-center">
         <h1 className="font-display text-3xl">O seu carrinho está vazio</h1>
-        <p className="mt-2 text-muted-foreground">Adicione produtos do menu para continuar.</p>
-        <Link to="/menu" className="mt-6 inline-block rounded-full bg-primary px-6 py-3 font-semibold text-white">Ver Menu</Link>
+        <p className="mt-2 text-muted-foreground">Adicione produtos do menu ou brinquedos da recreação para continuar.</p>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <Link to="/menu" className="rounded-full bg-primary px-6 py-3 font-semibold text-white">Ver Menu</Link>
+          <Link to="/recreacao" className="rounded-full border border-primary px-6 py-3 font-semibold text-primary">Espaço Recreação</Link>
+        </div>
       </div>
     );
   }
@@ -99,11 +102,11 @@ function CheckoutPage() {
               </div>
               <div>
                 <label className="text-sm font-medium">Tipo de Pedido</label>
-                <div className="mt-2 grid grid-cols-2 gap-2">
-                  {["Restaurante", "Take Away"].map((t, idx) => (
+                <div className="mt-2 grid grid-cols-3 gap-2">
+                  {["Restaurante", "Take Away", "Recreação"].map((t, idx) => (
                     <label key={t} className="flex cursor-pointer items-center gap-2 rounded-lg border p-3 text-sm has-[:checked]:border-gold has-[:checked]:bg-gold/10">
                       <input type="radio" name="tipo" value={t} defaultChecked={idx === 0} className="accent-primary" />
-                      {t === "Restaurante" ? "Consumir no Restaurante" : "Take Away"}
+                      {t === "Restaurante" ? "Restaurante" : t === "Take Away" ? "Take Away" : "Recreação"}
                     </label>
                   ))}
                 </div>
