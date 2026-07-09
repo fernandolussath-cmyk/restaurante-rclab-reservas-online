@@ -3,7 +3,9 @@ import { useState } from "react";
 import { z } from "zod";
 import { useCart } from "@/lib/cart-store";
 import { formatKz, waLink, WHATSAPP_NUMBER } from "@/lib/whatsapp";
-import { Copy, Check, MessageCircle, Landmark, Smartphone, Hash } from "lucide-react";
+import { Copy, Check, MessageCircle, Landmark, Smartphone, Hash, Bike, MapPin } from "lucide-react";
+
+const DELIVERY_FEE = 1000;
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
@@ -19,19 +21,27 @@ const schema = z.object({
   nome: z.string().trim().min(2).max(80),
   telefone: z.string().trim().min(6).max(20),
   email: z.string().trim().email().optional().or(z.literal("")),
-  tipo: z.enum(["Restaurante", "Take Away", "Recreação"]),
+  tipo: z.enum(["Restaurante", "Take Away", "Recreação", "Entrega ao Domicílio"]),
   data: z.string().min(1),
   hora: z.string().min(1),
+  endereco: z.string().trim().max(200).optional(),
+  localizacao: z.string().trim().max(300).optional(),
   observacoes: z.string().max(500).optional(),
+}).refine((d) => d.tipo !== "Entrega ao Domicílio" || (d.endereco && d.endereco.length >= 4), {
+  path: ["endereco"],
+  message: "Informe o endereço de entrega",
 });
 
 function CheckoutPage() {
   const items = useCart((s) => s.items);
-  const total = useCart((s) => s.total());
+  const subtotal = useCart((s) => s.total());
   const clear = useCart((s) => s.clear);
   const [step, setStep] = useState<"form" | "pagamento">("form");
   const [payload, setPayload] = useState<z.infer<typeof schema> | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [tipo, setTipo] = useState<"Restaurante" | "Take Away" | "Recreação" | "Entrega ao Domicílio">("Restaurante");
+  const deliveryFee = (payload?.tipo ?? tipo) === "Entrega ao Domicílio" ? DELIVERY_FEE : 0;
+  const total = subtotal + deliveryFee;
 
   if (items.length === 0 && step === "form") {
     return (
@@ -72,10 +82,14 @@ function CheckoutPage() {
       payload.email ? `✉️ ${payload.email}` : "",
       `🍽️ Tipo: ${payload.tipo}`,
       `📅 ${payload.data}  🕐 ${payload.hora}`,
+      payload.tipo === "Entrega ao Domicílio" && payload.endereco ? `📍 Endereço: ${payload.endereco}` : "",
+      payload.tipo === "Entrega ao Domicílio" && payload.localizacao ? `🗺️ Localização: ${payload.localizacao}` : "",
       ``,
       `*Produtos:*`,
       ...items.map((i) => `• ${i.quantity}x ${i.name} — ${formatKz(i.price * i.quantity)}`),
       ``,
+      `Subtotal: ${formatKz(subtotal)}`,
+      deliveryFee > 0 ? `Taxa de entrega: ${formatKz(deliveryFee)}` : "",
       `*Total: ${formatKz(total)}*`,
       payload.observacoes ? `\n📝 Observações: ${payload.observacoes}` : "",
       ``,
@@ -102,15 +116,48 @@ function CheckoutPage() {
               </div>
               <div>
                 <label className="text-sm font-medium">Tipo de Pedido</label>
-                <div className="mt-2 grid grid-cols-3 gap-2">
-                  {["Restaurante", "Take Away", "Recreação"].map((t, idx) => (
+                <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  {(["Restaurante", "Take Away", "Recreação", "Entrega ao Domicílio"] as const).map((t) => (
                     <label key={t} className="flex cursor-pointer items-center gap-2 rounded-lg border p-3 text-sm has-[:checked]:border-gold has-[:checked]:bg-gold/10">
-                      <input type="radio" name="tipo" value={t} defaultChecked={idx === 0} className="accent-primary" />
-                      {t === "Restaurante" ? "Restaurante" : t === "Take Away" ? "Take Away" : "Recreação"}
+                      <input
+                        type="radio"
+                        name="tipo"
+                        value={t}
+                        checked={tipo === t}
+                        onChange={() => setTipo(t)}
+                        className="accent-primary"
+                      />
+                      <span className="flex items-center gap-1">
+                        {t === "Entrega ao Domicílio" && <Bike className="h-4 w-4" />}
+                        {t}
+                      </span>
                     </label>
                   ))}
                 </div>
               </div>
+              {tipo === "Entrega ao Domicílio" && (
+                <div className="space-y-3 rounded-xl border border-gold/40 bg-gold/10 p-4">
+                  <div className="flex items-start gap-2 text-sm text-primary">
+                    <MapPin className="mt-0.5 h-4 w-4 shrink-0" />
+                    <p>
+                      <strong>Encomendas apenas nas imediações da cidade!</strong> Taxa de entrega adicional de{" "}
+                      <strong>{formatKz(DELIVERY_FEE)}</strong>.
+                    </p>
+                  </div>
+                  <F label="Endereço de entrega" name="endereco" placeholder="Bairro, rua, referência" error={errors.endereco} />
+                  <div>
+                    <label className="text-sm font-medium">Localização exata (link Google Maps ou coordenadas)</label>
+                    <input
+                      name="localizacao"
+                      placeholder="Ex.: https://maps.app.goo.gl/... ou -12.3866, 16.9333"
+                      className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none transition focus:border-gold focus:ring-1 focus:ring-gold"
+                    />
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Dica: abra o Google Maps, toque na sua localização e partilhe o link.
+                    </p>
+                  </div>
+                </div>
+              )}
               <div className="grid gap-4 sm:grid-cols-2">
                 <F label="Data" name="data" type="date" error={errors.data} />
                 <F label="Hora" name="hora" type="time" error={errors.hora} />
@@ -123,7 +170,7 @@ function CheckoutPage() {
                 Continuar para pagamento
               </button>
             </form>
-            <Summary items={items} total={total} />
+            <Summary items={items} subtotal={subtotal} deliveryFee={deliveryFee} total={total} />
           </div>
         )}
 
@@ -176,7 +223,7 @@ function CheckoutPage() {
                 Voltar aos dados
               </button>
             </div>
-            <Summary items={items} total={total} />
+            <Summary items={items} subtotal={subtotal} deliveryFee={deliveryFee} total={total} />
           </div>
         )}
       </div>
@@ -199,7 +246,7 @@ function F({ label, name, type = "text", error, ...rest }: { label: string; name
   );
 }
 
-function Summary({ items, total }: { items: ReturnType<typeof useCart.getState>["items"]; total: number }) {
+function Summary({ items, subtotal, deliveryFee, total }: { items: ReturnType<typeof useCart.getState>["items"]; subtotal: number; deliveryFee: number; total: number }) {
   return (
     <aside className="h-fit rounded-2xl border bg-card p-6">
       <h3 className="font-display text-lg">Resumo do pedido</h3>
@@ -212,7 +259,10 @@ function Summary({ items, total }: { items: ReturnType<typeof useCart.getState>[
         ))}
       </ul>
       <div className="mt-4 border-t pt-3 text-sm text-muted-foreground">
-        <div className="flex justify-between"><span>Subtotal</span><span>{formatKz(total)}</span></div>
+        <div className="flex justify-between"><span>Subtotal</span><span>{formatKz(subtotal)}</span></div>
+        {deliveryFee > 0 && (
+          <div className="mt-1 flex justify-between"><span>Taxa de entrega</span><span>{formatKz(deliveryFee)}</span></div>
+        )}
         <div className="mt-2 flex justify-between text-base font-semibold text-foreground">
           <span>Total</span><span className="text-primary">{formatKz(total)}</span>
         </div>
