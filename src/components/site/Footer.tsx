@@ -52,6 +52,27 @@ export function Footer() {
           © {new Date().getFullYear()} R Club Reencontro. Todos os direitos reservados.
         </div>
       </div>
+
+      {/* Desenvolvedor */}
+      <div className="border-t border-white/10 bg-[#050505]">
+        <div className="mx-auto max-w-7xl px-4 py-6 text-center">
+          <div className="text-xs text-white/40">
+            Desenvolvido por{" "}
+            <span className="font-semibold text-white/70">Amândio Lussati</span>
+          </div>
+          <div className="mt-1 text-[11px] text-white/30">
+            Especialista em IA generativa certificado pelo Google
+          </div>
+          <div className="mt-1 text-[11px] text-white/30">
+            <a
+              href="mailto:fernandolussath@gmail.com"
+              className="text-gold/70 transition hover:text-gold"
+            >
+              fernandolussath@gmail.com
+            </a>
+          </div>
+        </div>
+      </div>
     </footer>
   );
 }
