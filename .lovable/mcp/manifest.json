@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "sdk_version": "0.26.1",
+  "path": "/mcp",
+  "auth": {
+    "type": "none"
+  },
+  "mcp": {
+    "server": {
+      "name": "r-club-delight",
+      "version": "0.1.0",
+      "title": "R Club Delight"
+    },
+    "tools": [
+      {
+        "name": "get_menu",
+        "title": "Ver menu do restaurante",
+        "description": "Lista os pratos e bebidas do restaurante R Club Reencontro, com categoria, descrição e preço em Kwanzas (Kz). Pode filtrar por categoria ou por texto de pesquisa.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "category": {
+              "description": "Categoria a filtrar, por exemplo: Sopas, Pratos Principais, Petiscos, Bebidas, Sobremesas.",
+              "type": "string"
+            },
+            "search": {
+              "description": "Texto a procurar no nome ou descrição do prato.",
+              "type": "string"
+            },
+            "onlyAvailable": {
+              "description": "Se verdadeiro, devolve apenas itens disponíveis.",
+              "type": "boolean"
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_recreation",
+        "title": "Ver brinquedos do espaço recreação",
+        "description": "Lista os brinquedos e atrações do espaço de recreação infantil (comboios, carros, motas, insufláveis) com preço de reserva em Kwanzas (Kz).",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "search": {
+              "description": "Texto a procurar no nome ou descrição do brinquedo.",
+              "type": "string"
+            },
+            "onlyAvailable": {
+              "description": "Se verdadeiro, devolve apenas brinquedos disponíveis.",
+              "type": "boolean"
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_events",
+        "title": "Ver eventos e agenda",
+        "description": "Lista os próximos eventos, noites temáticas e música ao vivo do R Club Reencontro, com data e hora.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "search": {
+              "description": "Texto a procurar no título ou descrição do evento.",
+              "type": "string"
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_restaurant_info",
+        "title": "Informações do restaurante",
+        "description": "Devolve a morada, contactos, WhatsApp, email, serviços disponíveis (restaurante, take away, entrega ao domicílio, espaço recreação) e os avisos activos do R Club Reencontro.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {}
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}
