@@ -20,6 +20,7 @@ import hero from "@/assets/hero.jpg";
 import kids from "@/assets/kids.jpg";
 import dish from "@/assets/dish.jpg";
 import garden from "@/assets/garden.jpg";
+import motorcycle from "@/assets/motorcycle.jpg";
 import music from "@/assets/music.jpg";
 import event from "@/assets/event.jpg";
 import { waLink, formatKz } from "@/lib/whatsapp";
