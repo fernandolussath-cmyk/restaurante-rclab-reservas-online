@@ -1,104 +1,92 @@
+# Plano de melhorias — R Club Reencontro
 
-# R Club Reencontro — Website Premium
+## Resumo
 
-Um website sofisticado, responsivo e em português (Angola), com paleta **verde escuro / preto / dourado / branco**, tipografia elegante (Playfair Display + Inter) e animações suaves (Framer Motion).
+O site já está funcional, visualmente coerente e bem estruturado para mobile. Os dados da folha Google Sheets estão integrados ao menu, eventos, recreação e anúncios. Os principais pontos a melhorar dividem-se em **correcções rápidas** (erros/inconsistências), **melhorias de conversão** (checkout e reservas), **SEO/acessibilidade** e **funcionalidades de negócio** (painel admin e pagamentos).
 
-## 1. Design System
+---
 
-- Cores (oklch em `src/styles.css`):
-  - Verde escuro `#0B3B2E` (primary), Dourado `#C9A24B` (accent), Preto `#0A0A0A`, Branco `#FFFFFF`, Off-white `#F7F3EC`.
-- Fontes via `@fontsource`: Playfair Display (títulos), Inter (corpo).
-- Componentes shadcn já disponíveis. Animações com `framer-motion` (fade/slide/stagger).
-- Ícones `lucide-react`.
-- Botão flutuante de WhatsApp permanente (+244 923 684 631).
+## 1. Correcções imediatas (1–2 dias)
 
-## 2. Estrutura de Rotas (TanStack Start)
+### 1.1 Idioma e metadados
+- Alterar `<html lang="en">` para `lang="pt"` em `src/routes/__root.tsx`.
+- Traduzir as mensagens de 404 e erro (`NotFoundComponent` / `ErrorComponent`) para português.
+- Adicionar `head()` completo a `src/routes/index.tsx` (title, description, og:title, og:description, og:type, twitter:card).
+- Corrigir o número de telefone na meta descrição de `src/routes/contactos.tsx`: está `+244 923 684 631`, deve ser `+244 931 243 054`.
+- Revisar todas as meta descrições para garantir que usam o número actual.
 
-```
-src/routes/
-├── __root.tsx            # Layout: AnnouncementBar, Header, Footer, WhatsAppFAB
-├── index.tsx             # Hero + Sobre + Área Infantil + destaques Menu/Eventos + Galeria preview
-├── sobre.tsx
-├── menu.tsx              # Menu digital (Google Sheets)
-├── eventos.tsx           # Eventos (Google Sheets)
-├── reservas.tsx          # Formulário de reserva -> WhatsApp
-├── galeria.tsx           # Lightbox fullscreen
-├── contactos.tsx         # Info + mapa Google embed
-└── checkout.tsx          # Carrinho + dados pagamento + envio WhatsApp
-```
+### 1.2 Consistência de contactos
+- Auditizar todo o código por referências hardcoded ao telefone/email e centralizar via `src/lib/whatsapp.ts` (já existe, mas ainda há textos duplicados).
+- No `Footer`, os links das redes sociais apontam para `#`. Colocar URLs reais do Facebook/Instagram ou remover temporariamente até existirem.
 
-Cada rota terá `head()` com título/descrição/OG próprios (SEO). Barra de navegação sticky com CTAs "Reservar Mesa", ícone WhatsApp e Carrinho (badge com contagem).
+### 1.3 Imagens e conteúdo
+- A página inicial mostra conteúdo estático (prato da casa, imagens fixas). Passar a mostrar dados reais da folha Google Sheets (últimos itens do menu, próximos eventos, brinquedos disponíveis).
+- A galeria repete as mesmas imagens. Usar as fotografias reais carregadas pelo utilizador e/ou imagens distintas do Google Sheets.
+- Adicionar `alt` descritivo em todas as imagens (especialmente em `index.tsx`, `sobre.tsx` e `galeria.tsx`).
 
-## 3. Integração Google Sheets
+---
 
-Utilizando o **conector Google Sheets** do Lovable via gateway (`https://connector-gateway.lovable.dev/google_sheets/v4`).
+## 2. Melhorias de UX e conversão (2–3 dias)
 
-Server functions em `src/lib/sheets.functions.ts`:
-- `getMenuItems()` — lê aba **Menu** (Nome, Descrição, Categoria, Preço, Imagem, Disponível).
-- `getEvents()` — lê aba **Eventos** (Título, Descrição, Imagem, Data, Hora).
-- `getAnnouncements()` — lê aba **Anúncios** (Texto, Ícone/Emoji, Ativo).
+### 2.1 Carrinho e checkout
+- **Não limpar o carrinho automaticamente** ao abrir o WhatsApp. O utilizador pode não concluir o pedido. Melhor: limpar apenas quando o utilizador confirma, ou não limpar e deixar o histórico disponível.
+- Adicionar um **número de pedido gerado no checkout** (ex: `#RC-240625-001`) para o cliente e o restaurante referenciarem o pagamento.
+- Mostrar **imagens dos itens no carrinho** e permitir ajustar quantidades directamente no drawer.
+- No checkout vazio, a mensagem já está boa; adicionar também um CTA para "Reservar Mesa".
 
-Loaders das rotas usam TanStack Query (`ensureQueryData` + `useSuspenseQuery`) com `staleTime` curto para refletir alterações. Fallback: se o Sheet estiver vazio/indisponível, mostra os itens iniciais fornecidos (seed local) para o menu.
+### 2.2 Reservas
+- Adicionar campo de **observações/pedido especial** (ex: mesa perto do jardim, cadeira de bebé, aniversário).
+- Adicionar confirmação visual após envio da reserva por WhatsApp.
 
-O ID da planilha é guardado como secret `MENU_SPREADSHEET_ID` (via `set_secret`) — pediremos ao utilizador o link após a ativação do conector.
+### 2.3 Entrega ao domicílio
+- Tornar mais visível a limitação "Apenas nas imediações da cidade" no checkout e na página inicial.
+- Adicionar estimativa de tempo de entrega ou zona de cobertura (pode ser texto informativo).
 
-## 4. Secções da Página Inicial
+---
 
-1. **Barra de Anúncios** rotativa (carrossel automático, 5s) com botão "Reservar Agora".
-2. **Hero** com imagem de fundo (upload do utilizador), overlay verde/preto, título e 3 CTAs (Ver Menu, Reservar Mesa, WhatsApp).
-3. **Sobre** — grid 8 cards com ícones (Restaurante, Take Away, Espaço Infantil, Jardim, Comboio, Música ao Vivo, Eventos, Ambiente Familiar).
-4. **Área Infantil** — layout bento com fotos (Parque Infantil, Insufláveis, Comboio, Jardim, Espaços Verdes).
-5. **Menu em destaque** (3 categorias preview) → link para /menu.
-6. **Eventos próximos** (3 cards) → link para /eventos.
-7. **Galeria preview** (6 fotos) → link para /galeria.
-8. **CTA final + Contactos rápidos**.
+## 3. SEO e acessibilidade (1–2 dias)
 
-## 5. Menu Digital & Carrinho
+- Adicionar `head()` completo em todas as rotas (falta em `index.tsx` e `checkout.tsx` tem apenas title/description).
+- Implementar Schema.org JSON-LD para `Restaurant`, `Menu` e `Event` nas páginas relevantes.
+- Melhorar contraste em elementos sobrepostos ao hero (os botões e textos já estão legíveis, mas convém testar WCAG).
+- Garantir que o WhatsApp FAB não tapa botões essenciais em mobile (já acontece parcialmente nos cards do menu e checkout).
 
-- `/menu`: filtros por categoria (tabs), grid de cards (foto, nome, descrição, preço em Kz, botão "Adicionar ao Carrinho"). Itens com `Disponível=false` marcados como esgotados.
-- Carrinho em **Zustand** com persistência em `localStorage`.
-- Drawer lateral (shadcn `Sheet`) acessível pelo ícone do header: quantidades ± , remover, subtotal, botão "Finalizar Pedido" → `/checkout`.
+---
 
-## 6. Checkout & Pagamento
+## 4. Funcionalidades estratégicas (1–2 semanas)
 
-`/checkout` com formulário validado (zod):
-- Nome, Telefone, Email (opcional), Tipo (Restaurante/Take Away), Data, Hora, Observações.
-- Resumo do pedido com totais.
+### 4.1 Painel de administração
+- Criar rota `/admin` protegida por autenticação Google, restrita a `fernandolussath@gmail.com`.
+- Listar todos os pedidos e reservas recebidos via WhatsApp, com estado (Pendente / Pago / Cancelado).
+- Permitir ao admin marcar pedidos como pagos e adicionar notas internas.
 
-Ao confirmar: mostra ecrã com **dados de pagamento**:
-- **IBAN**: 0055 0000 2608 6174 1017 2 — Titular: Amândio Fernando Chimbotia Lussati
-- **Multicaixa Express**: 931 243 054
-- **Referência**: Entidade 00930 · Referência 931243054
+### 4.2 Base de dados para pedidos
+- Gravar cada pedido/checkout no Lovable Cloud (Supabase) antes de redireccionar para WhatsApp.
+- Estruturar tabelas: `orders`, `order_items`, `reservations`.
+- Aplicar RLS e grants correctos.
 
-Botão **"Enviar Pedido via WhatsApp"** que abre `https://wa.me/244923684631?text=...` com mensagem pré-formatada contendo nome, telefone, produtos, quantidades, total, data, hora, observações e instrução para **anexar o comprovativo de pagamento** no chat. Aviso: pedido confirmado apenas após validação do comprovativo.
+### 4.3 Verificação de pagamentos
+- Fase 1 (semi-automática): o admin confirma o pagamento no painel após verificar o comprovativo no WhatsApp.
+- Fase 2 (automática): endpoint público `/api/public/payment-webhook` pronto para receber callbacks do provider de pagamentos (Multicaixa Express/Stripe/etc.) e actualizar o estado do pedido automaticamente.
 
-## 7. Reserva de Mesa
+### 4.4 Testemunhos e galeria
+- Adicionar secção de avaliações/testemunhos de clientes (pode alimentar-se de uma aba Google Sheets).
+- Melhorar a galeria com lazy loading, lightbox e categorias (comida, ambiente, recreação, eventos).
 
-`/reservas`: formulário (Nome, Telefone, Nº Pessoas, Data, Hora, Ocasião: Aniversário/Jantar/Família/Evento) → envia via WhatsApp com mensagem pré-formatada.
+---
 
-## 8. Galeria & Contactos
+## 5. Notas técnicas
 
-- `/galeria`: grid masonry com todas as fotos enviadas, lightbox fullscreen (yet-another-react-lightbox ou implementação simples com Dialog).
-- `/contactos`: cartão com morada, WhatsApp clicável, horários, iframe Google Maps para "Rua Serpa Pinto, Cuito, Bié".
+- Manter TanStack Start, Tailwind 4 e a arquitectura actual.
+- Para o painel admin, usar `createServerFn` com autenticação Supabase/Google OAuth.
+- Para webhooks de pagamento, usar rota em `src/routes/api/public/` com validação de assinatura.
+- O MCP server público já está implementado; manter sem alterações ou, se necessário, adicionar autenticação OAuth no futuro.
 
-## 9. Rodapé
+---
 
-Colunas: sobre resumido · ligações rápidas · contactos · redes sociais · linha inferior com "© R Club Reencontro" + link Política de Privacidade (`/privacidade`).
+## Ordem de execução recomendada
 
-## 10. Passos de Implementação
-
-1. Instalar deps: `framer-motion`, `zustand`, `zod`, `@fontsource/playfair-display`, `@fontsource/inter`, `yet-another-react-lightbox`, `embla-carousel-react`.
-2. Configurar design tokens em `src/styles.css` + fontes em `src/start.ts`.
-3. Criar layout global (`__root.tsx`): AnnouncementBar, Header (com Cart Drawer), WhatsApp FAB, Footer.
-4. Conectar Google Sheets (`standard_connectors--connect google_sheets`) e pedir o ID da planilha ao utilizador (guardar em secret). Criar template de abas Menu/Eventos/Anúncios com os dados iniciais.
-5. Implementar server functions `sheets.functions.ts` + query options.
-6. Construir rotas: index, sobre, menu, eventos, reservas, galeria, contactos, checkout, privacidade.
-7. Carrinho (Zustand) + Drawer + Checkout + fluxo WhatsApp.
-8. Aguardar upload das imagens do utilizador; colocá-las em `src/assets/` e ligar a Hero/Sobre/Área Infantil/Galeria.
-9. SEO por rota (title/description/OG) em Português.
-10. Testes finais responsivos (mobile/tablet/desktop) e verificação de build.
-
-### Notas
-- Nesta fase **não** ativamos Lovable Cloud (sem backend próprio); o cliente anexa manualmente o comprovativo no WhatsApp, conforme escolhido.
-- Estrutura preparada para adicionar futuramente: entregas ao domicílio, contas de clientes, pagamentos online (basta ativar Cloud posteriormente).
-- Após aprovação do plano, peço o **ID/URL da planilha Google Sheets** e as **imagens do restaurante** para começar.
+1. Corrigir metadados, idioma e número de telefone (rápido, impacto imediato).
+2. Melhorar carrinho/checkout (aumenta conversão).
+3. Implementar base de dados e painel admin (prepara pagamentos automáticos).
+4. Adicionar testemunhos e melhorar galeria (credibilidade).
