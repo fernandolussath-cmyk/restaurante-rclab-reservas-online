@@ -24,10 +24,13 @@ const schema = z.object({
   data: z.string().min(1, "Escolha uma data"),
   hora: z.string().min(1, "Escolha uma hora"),
   ocasiao: z.enum(["Aniversário", "Jantar", "Família", "Evento"]),
+  observacoes: z.string().max(300).optional(),
 });
 
 function ReservasPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [sent, setSent] = useState(false);
+  const [data, setData] = useState<z.infer<typeof schema> | null>(null);
 
   function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -41,6 +44,7 @@ function ReservasPage() {
       return;
     }
     setErrors({});
+    setData(parsed.data);
     const v = parsed.data;
     const msg = [
       `*Nova Reserva — R Club Reencontro*`,
@@ -51,8 +55,12 @@ function ReservasPage() {
       `📅 Data: ${v.data}`,
       `🕐 Hora: ${v.hora}`,
       `🎉 Ocasião: ${v.ocasiao}`,
-    ].join("\n");
+      v.observacoes ? `📝 Observações: ${v.observacoes}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
     window.open(waLink(msg), "_blank");
+    setSent(true);
   }
 
   return (
