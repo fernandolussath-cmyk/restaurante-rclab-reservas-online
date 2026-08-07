@@ -23,6 +23,16 @@ import event from "@/assets/event.jpg";
 import { waLink } from "@/lib/whatsapp";
 
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "R Club Reencontro — Restaurante & Espaço de Lazer no Cuito" },
+      { name: "description", content: "Restaurante, take-away, parque infantil, música ao vivo e eventos no Cuito, Bié. Reserve a sua mesa ou peça pelo WhatsApp." },
+      { property: "og:title", content: "R Club Reencontro — Restaurante & Espaço de Lazer no Cuito" },
+      { property: "og:description", content: "Restaurante, take-away, parque infantil, música ao vivo e eventos no Cuito, Bié. Reserve a sua mesa ou peça pelo WhatsApp." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Home,
 });
 
