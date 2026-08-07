@@ -3,7 +3,7 @@ import { useState } from "react";
 import { z } from "zod";
 import { useCart } from "@/lib/cart-store";
 import { formatKz, waLink, WHATSAPP_NUMBER } from "@/lib/whatsapp";
-import { Copy, Check, MessageCircle, Landmark, Smartphone, Hash, Bike, MapPin } from "lucide-react";
+import { Copy, Check, MessageCircle, Landmark, Smartphone, Hash, Bike, MapPin, ShoppingBag } from "lucide-react";
 
 const DELIVERY_FEE = 1000;
 
