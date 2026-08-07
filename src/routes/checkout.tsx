@@ -244,6 +244,41 @@ function CheckoutPage() {
             <Summary items={items} subtotal={subtotal} deliveryFee={deliveryFee} total={total} />
           </div>
         )}
+
+        {step === "confirmado" && (
+          <div className="mt-8 max-w-2xl rounded-2xl border bg-card p-8 text-center">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-green-100 text-green-600">
+              <Check className="h-8 w-8" />
+            </div>
+            <h2 className="mt-4 font-display text-3xl">Pedido enviado!</h2>
+            <p className="mt-2 text-muted-foreground">
+              Obrigado, {payload?.nome}. O seu pedido <strong>#{orderNumber}</strong> foi enviado para o WhatsApp.
+            </p>
+            <div className="mt-6 rounded-lg bg-gold/10 p-4 text-left text-sm text-primary">
+              <p className="font-semibold">Próximos passos:</p>
+              <ol className="mt-2 list-decimal space-y-1 pl-4">
+                <li>Abra o WhatsApp e envie a mensagem pré-preenchida.</li>
+                <li>Anexe o comprovativo de pagamento no mesmo chat.</li>
+                <li>Aguarde a confirmação da nossa equipa.</li>
+              </ol>
+            </div>
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <Link
+                to="/menu"
+                onClick={() => clear()}
+                className="rounded-full bg-primary px-6 py-3 font-semibold text-white transition hover:bg-gold hover:text-gold-foreground"
+              >
+                Limpar carrinho e continuar
+              </Link>
+              <button
+                onClick={() => clear()}
+                className="rounded-full border border-primary px-6 py-3 font-semibold text-primary transition hover:bg-primary hover:text-white"
+              >
+                Limpar carrinho
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
