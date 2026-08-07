@@ -58,6 +58,11 @@ const FEATURES = [
 ];
 
 export default function Home() {
+  const { data: menu } = useSuspenseQuery(menuQueryOptions);
+  const { data: events } = useSuspenseQuery(eventsQueryOptions);
+  const add = useCart((s) => s.add);
+  const featured = menu.filter((i) => i.available).slice(0, 3);
+  const upcoming = events.slice(0, 3);
   return (
     <div>
       {/* HERO */}
