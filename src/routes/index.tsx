@@ -220,32 +220,35 @@ export default function Home() {
           <SectionHead eyebrow="Eventos" title="Sempre há algo a acontecer" />
           {upcoming.length > 0 ? (
             <div className="mt-12 grid gap-6 md:grid-cols-3">
-              {upcoming.map((e, i) => (
-                <motion.div
-                  key={e.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: i * 0.08 }}
-                  className="group overflow-hidden rounded-2xl bg-card shadow-sm transition hover:shadow-xl"
-                >
-                  <div className="h-52 overflow-hidden">
-                    <img
-                      src={e.image || [music, event, garden][i % 3]}
-                      alt={e.title}
-                      className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
-                      loading="lazy"
-                    />
-                  </div>
-                  <div className="p-5">
-                    <p className="inline-flex items-center gap-1 text-xs uppercase tracking-[0.2em] text-gold">
-                      <Calendar className="h-3.5 w-3.5" /> {e.date || "Em breve"} {e.time && `· ${e.time}`}
-                    </p>
-                    <h3 className="mt-2 font-display text-xl">{e.title}</h3>
-                    <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{e.description}</p>
-                  </div>
-                </motion.div>
-              ))}
+              {upcoming.map((e, i) => {
+                const eventImage = e.image && !e.image.includes("youtube") && !e.image.includes("youtu.be") ? e.image : [music, event, garden][i % 3];
+                return (
+                  <motion.div
+                    key={e.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.5, delay: i * 0.08 }}
+                    className="group overflow-hidden rounded-2xl bg-card shadow-sm transition hover:shadow-xl"
+                  >
+                    <div className="h-52 overflow-hidden">
+                      <img
+                        src={eventImage}
+                        alt={e.title}
+                        className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
+                        loading="lazy"
+                      />
+                    </div>
+                    <div className="p-5">
+                      <p className="inline-flex items-center gap-1 text-xs uppercase tracking-[0.2em] text-gold">
+                        <Calendar className="h-3.5 w-3.5" /> {e.date || "Em breve"} {e.time && `· ${e.time}`}
+                      </p>
+                      <h3 className="mt-2 font-display text-xl">{e.title}</h3>
+                      <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{e.description}</p>
+                    </div>
+                  </motion.div>
+                );
+              })}
             </div>
           ) : (
             <div className="mt-12 text-center">
