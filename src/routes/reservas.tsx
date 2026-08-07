@@ -10,6 +10,8 @@ export const Route = createFileRoute("/reservas")({
       { name: "description", content: "Reserve a sua mesa no R Club Reencontro. Aniversários, jantares, família e eventos." },
       { property: "og:title", content: "Reservar Mesa — R Club Reencontro" },
       { property: "og:description", content: "Garanta o seu lugar no espaço mais acolhedor do Cuito." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: ReservasPage,

@@ -13,6 +13,8 @@ export const Route = createFileRoute("/eventos")({
       { name: "description", content: "Música ao vivo, karaokê, transmissão de jogos e pacotes de aniversário no R Club Reencontro." },
       { property: "og:title", content: "Eventos — R Club Reencontro" },
       { property: "og:description", content: "Descubra os próximos eventos e reserve o seu lugar." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   loader: ({ context }) => context.queryClient.ensureQueryData(eventsQueryOptions),

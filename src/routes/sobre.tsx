@@ -10,6 +10,8 @@ export const Route = createFileRoute("/sobre")({
       { name: "description", content: "Conheça o R Club Reencontro: restaurante, parque infantil, jardim, música ao vivo e eventos em Cuito, Bié." },
       { property: "og:title", content: "Sobre — R Club Reencontro" },
       { property: "og:description", content: "Restaurante, take-away e espaço completo de lazer familiar." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Sobre,

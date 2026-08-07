@@ -16,6 +16,8 @@ export const Route = createFileRoute("/recreacao")({
       { name: "description", content: "Reserve comboios, carros elétricos, motas e insufláveis para as crianças no R Club Reencontro." },
       { property: "og:title", content: "Espaço de Recreação — R Club Reencontro" },
       { property: "og:description", content: "Diversão garantida para os mais pequenos. Reserve os brinquedos via WhatsApp." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   loader: ({ context }) => context.queryClient.ensureQueryData(recreationQueryOptions),

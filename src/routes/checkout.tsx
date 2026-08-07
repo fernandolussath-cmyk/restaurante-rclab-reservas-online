@@ -11,7 +11,11 @@ export const Route = createFileRoute("/checkout")({
   head: () => ({
     meta: [
       { title: "Checkout — R Club Reencontro" },
-      { name: "description", content: "Finalize o seu pedido e envie o comprovativo pelo WhatsApp." },
+      { name: "description", content: "Finalize o seu pedido do menu, recreação ou entrega ao domicílio e envie o comprovativo pelo WhatsApp." },
+      { property: "og:title", content: "Checkout — R Club Reencontro" },
+      { property: "og:description", content: "Finalize o seu pedido e envie o comprovativo pelo WhatsApp." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: CheckoutPage,

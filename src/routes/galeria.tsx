@@ -16,6 +16,8 @@ export const Route = createFileRoute("/galeria")({
       { name: "description", content: "Veja fotografias do restaurante, do jardim, da área infantil e dos eventos do R Club Reencontro." },
       { property: "og:title", content: "Galeria — R Club Reencontro" },
       { property: "og:description", content: "Fotografias do nosso espaço e momentos." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: GaleriaPage,
