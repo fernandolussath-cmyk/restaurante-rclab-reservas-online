@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import {
   UtensilsCrossed,
@@ -13,6 +14,7 @@ import {
   MapPin,
   Phone,
   Clock,
+  Calendar,
 } from "lucide-react";
 import hero from "@/assets/hero.jpg";
 import kids from "@/assets/kids.jpg";
@@ -20,7 +22,11 @@ import dish from "@/assets/dish.jpg";
 import garden from "@/assets/garden.jpg";
 import music from "@/assets/music.jpg";
 import event from "@/assets/event.jpg";
-import { waLink } from "@/lib/whatsapp";
+import { waLink, formatKz } from "@/lib/whatsapp";
+import { menuQueryOptions, eventsQueryOptions } from "@/lib/queries";
+import { useCart } from "@/lib/cart-store";
+import { toast } from "sonner";
+import { Toaster } from "@/components/ui/sonner";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -33,6 +39,10 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
+  loader: ({ context }) => Promise.all([
+    context.queryClient.ensureQueryData(menuQueryOptions),
+    context.queryClient.ensureQueryData(eventsQueryOptions),
+  ]),
   component: Home,
 });
 
