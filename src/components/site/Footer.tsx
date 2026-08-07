@@ -41,10 +41,7 @@ export function Footer() {
 
         <div>
           <h4 className="font-display text-gold text-lg">Redes Sociais</h4>
-          <div className="mt-4 flex gap-3">
-            <a href="#" aria-label="Facebook" className="rounded-full border border-white/20 p-2 transition hover:border-gold hover:text-gold"><Facebook className="h-4 w-4" /></a>
-            <a href="#" aria-label="Instagram" className="rounded-full border border-white/20 p-2 transition hover:border-gold hover:text-gold"><Instagram className="h-4 w-4" /></a>
-          </div>
+          <p className="mt-4 text-sm text-white/50">Brevemente disponíveis.</p>
         </div>
       </div>
       <div className="border-t border-white/10">
