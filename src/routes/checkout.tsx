@@ -303,10 +303,19 @@ function Summary({ items, subtotal, deliveryFee, total }: { items: ReturnType<ty
   return (
     <aside className="h-fit rounded-2xl border bg-card p-6">
       <h3 className="font-display text-lg">Resumo do pedido</h3>
-      <ul className="mt-4 space-y-2 text-sm">
+      <ul className="mt-4 space-y-3 text-sm">
         {items.map((i) => (
-          <li key={i.id} className="flex justify-between">
-            <span>{i.quantity}× {i.name}</span>
+          <li key={i.id} className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              {i.image ? (
+                <img src={i.image} alt={i.name} className="h-12 w-12 rounded-md object-cover" />
+              ) : (
+                <div className="flex h-12 w-12 items-center justify-center rounded-md bg-secondary">
+                  <ShoppingBag className="h-5 w-5 text-muted-foreground" />
+                </div>
+              )}
+              <span>{i.quantity}× {i.name}</span>
+            </div>
             <span className="font-medium">{formatKz(i.price * i.quantity)}</span>
           </li>
         ))}
