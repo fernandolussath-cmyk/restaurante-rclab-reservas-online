@@ -159,7 +159,7 @@ export default function Home() {
                 <p className="text-sm text-white/80">Espaço seguro e supervisionado.</p>
               </div>
             </div>
-            <FeatureCard label="Comboio para Crianças" img={garden} />
+            <FeatureCard label="Motas para Crianças" img={motorcycle} />
             <FeatureCard label="Jardim & Espaços Verdes" img={garden} />
           </div>
         </div>
