@@ -36,14 +36,24 @@ const schema = z.object({
   message: "Informe o endereço de entrega",
 });
 
+function generateOrderNumber() {
+  const date = new Date();
+  const yy = date.getFullYear().toString().slice(-2);
+  const mm = String(date.getMonth() + 1).padStart(2, "0");
+  const dd = String(date.getDate()).padStart(2, "0");
+  const rand = Math.floor(100 + Math.random() * 900);
+  return `RC-${yy}${mm}${dd}-${rand}`;
+}
+
 function CheckoutPage() {
   const items = useCart((s) => s.items);
   const subtotal = useCart((s) => s.total());
   const clear = useCart((s) => s.clear);
-  const [step, setStep] = useState<"form" | "pagamento">("form");
+  const [step, setStep] = useState<"form" | "pagamento" | "confirmado">("form");
   const [payload, setPayload] = useState<z.infer<typeof schema> | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [tipo, setTipo] = useState<"Restaurante" | "Take Away" | "Recreação" | "Entrega ao Domicílio">("Restaurante");
+  const [orderNumber, setOrderNumber] = useState<string>("");
   const deliveryFee = (payload?.tipo ?? tipo) === "Entrega ao Domicílio" ? DELIVERY_FEE : 0;
   const total = subtotal + deliveryFee;
 
@@ -55,6 +65,7 @@ function CheckoutPage() {
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link to="/menu" className="rounded-full bg-primary px-6 py-3 font-semibold text-white">Ver Menu</Link>
           <Link to="/recreacao" className="rounded-full border border-primary px-6 py-3 font-semibold text-primary">Espaço Recreação</Link>
+          <Link to="/reservas" className="rounded-full border border-primary px-6 py-3 font-semibold text-primary">Reservar Mesa</Link>
         </div>
       </div>
     );
@@ -78,8 +89,11 @@ function CheckoutPage() {
 
   function sendWhatsApp() {
     if (!payload) return;
+    const order = generateOrderNumber();
+    setOrderNumber(order);
     const lines = [
       `*Novo Pedido — R Club Reencontro*`,
+      `📋 Nº: #${order}`,
       ``,
       `👤 ${payload.nome}`,
       `📞 ${payload.telefone}`,
@@ -102,7 +116,7 @@ function CheckoutPage() {
       .filter(Boolean)
       .join("\n");
     window.open(waLink(lines), "_blank");
-    clear();
+    setStep("confirmado");
   }
 
   return (
