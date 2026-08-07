@@ -34,7 +34,7 @@ export function Footer() {
           <h4 className="font-display text-gold text-lg">Contactos</h4>
           <ul className="mt-4 space-y-3 text-sm text-white/70">
             <li className="flex gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-gold" />Rua Serpa Pinto, Cuito – Bié, Angola</li>
-            <li className="flex gap-2"><Phone className="h-4 w-4 shrink-0 text-gold" /><a href="tel:+244923684631" className="hover:text-gold">+244 923 684 631</a></li>
+            <li className="flex gap-2"><Phone className="h-4 w-4 shrink-0 text-gold" /><a href="tel:+244931243054" className="hover:text-gold">+244 931 243 054</a></li>
             <li className="flex gap-2"><Clock className="mt-0.5 h-4 w-4 shrink-0 text-gold" />Todos os dias · 10h – 23h</li>
           </ul>
         </div>
