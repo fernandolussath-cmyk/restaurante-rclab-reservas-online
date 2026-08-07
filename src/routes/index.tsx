@@ -166,23 +166,50 @@ export default function Home() {
 
       {/* DESTAQUES MENU */}
       <section className="bg-background py-20">
+        <Toaster position="bottom-center" />
         <div className="mx-auto max-w-6xl px-4">
           <SectionHead eyebrow="Menu" title="Sabores que reencontram" />
-          <div className="mt-12 grid gap-6 lg:grid-cols-3">
-            <div className="lg:col-span-2 overflow-hidden rounded-2xl border border-border">
-              <img src={dish} alt="Prato da casa" className="h-80 w-full object-cover" loading="lazy" />
-            </div>
-            <div className="flex flex-col justify-between rounded-2xl bg-primary p-8 text-white">
-              <div>
-                <p className="text-xs uppercase tracking-[0.25em] text-gold">Prato da Casa</p>
-                <h3 className="mt-3 font-display text-3xl">Hambúrguer Reencontro</h3>
-                <p className="mt-3 text-sm text-white/70">Preparado com receita da casa, servido com batata frita crocante.</p>
+          {featured.length > 0 ? (
+            <div className="mt-12 grid gap-6 lg:grid-cols-3">
+              <div className="lg:col-span-2 overflow-hidden rounded-2xl border border-border">
+                <img
+                  src={featured[0].image || dish}
+                  alt={featured[0].name}
+                  className="h-80 w-full object-cover"
+                  loading="lazy"
+                />
               </div>
-              <Link to="/menu" className="mt-8 inline-flex items-center gap-2 self-start rounded-full bg-gold px-5 py-2.5 text-sm font-semibold text-gold-foreground">
-                Ver Menu Completo <ArrowRight className="h-4 w-4" />
+              <div className="flex flex-col justify-between rounded-2xl bg-primary p-8 text-white">
+                <div>
+                  <p className="text-xs uppercase tracking-[0.25em] text-gold">{featured[0].category}</p>
+                  <h3 className="mt-3 font-display text-3xl">{featured[0].name}</h3>
+                  <p className="mt-3 text-sm text-white/70">{featured[0].description || "Preparado com receita da casa."}</p>
+                  <p className="mt-4 font-display text-2xl text-gold">{formatKz(featured[0].price)}</p>
+                </div>
+                <div className="mt-8 flex flex-col gap-3">
+                  <button
+                    onClick={() => {
+                      add({ id: featured[0].id, name: featured[0].name, price: featured[0].price, image: featured[0].image });
+                      toast.success(`${featured[0].name} adicionado ao carrinho`);
+                    }}
+                    className="inline-flex items-center justify-center gap-2 rounded-full bg-gold px-5 py-2.5 text-sm font-semibold text-gold-foreground transition hover:brightness-110"
+                  >
+                    Adicionar ao Carrinho <ArrowRight className="h-4 w-4" />
+                  </button>
+                  <Link to="/menu" className="inline-flex items-center justify-center gap-2 rounded-full border border-white/30 px-5 py-2.5 text-sm font-semibold transition hover:border-gold hover:text-gold">
+                    Ver Menu Completo
+                  </Link>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="mt-12 text-center">
+              <p className="text-muted-foreground">Nenhum item do menu disponível de momento.</p>
+              <Link to="/menu" className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white">
+                Ver Menu <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
-          </div>
+          )}
         </div>
       </section>
 
