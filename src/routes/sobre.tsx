@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { UtensilsCrossed, ShoppingBag, Baby, Trees, Train, Music2, PartyPopper, Heart } from "lucide-react";
-import garden from "@/assets/garden.jpg";
+import exterior from "@/assets/exterior.jpg";
 import kids from "@/assets/kids.jpg";
 
 export const Route = createFileRoute("/sobre")({
@@ -32,7 +32,7 @@ function Sobre() {
   return (
     <div>
       <section className="relative overflow-hidden bg-primary py-24 text-white">
-        <img src={garden} alt="" className="absolute inset-0 h-full w-full object-cover opacity-20" />
+        <img src={exterior} alt="Exterior do R Club Reencontro com telhado de palha e jardim" className="absolute inset-0 h-full w-full object-cover opacity-20" />
         <div className="relative mx-auto max-w-4xl px-4 text-center">
           <p className="text-xs uppercase tracking-[0.3em] text-gold">Sobre nós</p>
           <h1 className="mt-3 font-display text-4xl md:text-6xl">Um reencontro com o que importa</h1>

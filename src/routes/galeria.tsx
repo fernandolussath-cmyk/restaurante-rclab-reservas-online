@@ -2,12 +2,14 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import Lightbox from "yet-another-react-lightbox";
 import "yet-another-react-lightbox/styles.css";
-import hero from "@/assets/hero.jpg";
+import exterior from "@/assets/exterior.jpg";
+import banner from "@/assets/banner.jpg";
+import inflatable from "@/assets/inflatable.jpg";
+import motorcycle from "@/assets/motorcycle.jpg";
+import gardenNight from "@/assets/garden-night.jpg";
 import kids from "@/assets/kids.jpg";
 import dish from "@/assets/dish.jpg";
 import garden from "@/assets/garden.jpg";
-import music from "@/assets/music.jpg";
-import event from "@/assets/event.jpg";
 
 export const Route = createFileRoute("/galeria")({
   head: () => ({
@@ -23,7 +25,16 @@ export const Route = createFileRoute("/galeria")({
   component: GaleriaPage,
 });
 
-const IMAGES = [hero, dish, kids, garden, music, event, hero, garden, kids];
+const IMAGES = [
+  { src: exterior, alt: "Exterior do R Club Reencontro com telhado de palha e pinturas decorativas" },
+  { src: gardenNight, alt: "Jardim iluminado à noite no R Club Reencontro" },
+  { src: banner, alt: "Banner com pratos e logotipo do R Club Reencontro" },
+  { src: inflatable, alt: "Insuflável colorido no espaço de recreação infantil" },
+  { src: motorcycle, alt: "Mota elétrica vermelha para crianças" },
+  { src: kids, alt: "Crianças a divertirem-se no espaço de recreação" },
+  { src: dish, alt: "Prato especial do R Club Reencontro" },
+  { src: garden, alt: "Jardim verde e espaço ao ar livre" },
+];
 
 function GaleriaPage() {
   const [i, setI] = useState<number>(-1);
@@ -38,19 +49,19 @@ function GaleriaPage() {
       <section className="py-16">
         <div className="mx-auto max-w-6xl px-4">
           <div className="columns-1 gap-4 sm:columns-2 lg:columns-3">
-            {IMAGES.map((src, idx) => (
+            {IMAGES.map((img, idx) => (
               <button
                 key={idx}
                 onClick={() => setI(idx)}
                 className="mb-4 block w-full overflow-hidden rounded-xl focus:outline-none focus:ring-2 focus:ring-gold"
               >
-                <img src={src} alt={`Galeria ${idx + 1}`} className="w-full transition duration-500 hover:scale-105" loading="lazy" />
+                <img src={img.src} alt={img.alt} className="w-full transition duration-500 hover:scale-105" loading="lazy" />
               </button>
             ))}
           </div>
         </div>
       </section>
-      <Lightbox open={i >= 0} index={Math.max(i, 0)} close={() => setI(-1)} slides={IMAGES.map((s) => ({ src: s }))} />
+      <Lightbox open={i >= 0} index={Math.max(i, 0)} close={() => setI(-1)} slides={IMAGES.map((s) => ({ src: s.src }))} />
     </div>
   );
 }
