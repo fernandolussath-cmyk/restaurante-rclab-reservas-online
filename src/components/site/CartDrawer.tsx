@@ -40,6 +40,13 @@ export function CartDrawer() {
             <ul className="space-y-4">
               {items.map((it) => (
                 <li key={it.id} className="flex items-center gap-3 rounded-lg border p-3">
+                  {it.image ? (
+                    <img src={it.image} alt={it.name} className="h-14 w-14 rounded-md object-cover" />
+                  ) : (
+                    <div className="flex h-14 w-14 items-center justify-center rounded-md bg-secondary">
+                      <ShoppingBag className="h-6 w-6 text-muted-foreground" />
+                    </div>
+                  )}
                   <div className="flex-1">
                     <p className="font-medium">{it.name}</p>
                     <p className="text-sm text-muted-foreground">{formatKz(it.price)}</p>
