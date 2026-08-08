@@ -5,6 +5,10 @@ export const Route = createFileRoute("/privacidade")({
     meta: [
       { title: "Política de Privacidade — R Club Reencontro" },
       { name: "description", content: "Política de privacidade do R Club Reencontro." },
+      { property: "og:title", content: "Política de Privacidade — R Club Reencontro" },
+      { property: "og:description", content: "Como tratamos os seus dados no R Club Reencontro." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Priv,

@@ -7,7 +7,7 @@ import { formatKz } from "@/lib/whatsapp";
 import { useCart } from "@/lib/cart-store";
 import { toast } from "sonner";
 import { Toaster } from "@/components/ui/sonner";
-import kids from "@/assets/kids.jpg";
+import inflatable from "@/assets/inflatable.jpg";
 
 export const Route = createFileRoute("/recreacao")({
   head: () => ({
@@ -16,6 +16,8 @@ export const Route = createFileRoute("/recreacao")({
       { name: "description", content: "Reserve comboios, carros elétricos, motas e insufláveis para as crianças no R Club Reencontro." },
       { property: "og:title", content: "Espaço de Recreação — R Club Reencontro" },
       { property: "og:description", content: "Diversão garantida para os mais pequenos. Reserve os brinquedos via WhatsApp." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   loader: ({ context }) => context.queryClient.ensureQueryData(recreationQueryOptions),
@@ -45,7 +47,7 @@ function RecreacaoPage() {
     <div>
       <Toaster position="bottom-center" />
       <section className="relative overflow-hidden bg-primary py-20 text-white">
-        <img src={kids} alt="" className="absolute inset-0 h-full w-full object-cover opacity-20" />
+        <img src={inflatable} alt="Insuflável colorido no espaço de recreação infantil" className="absolute inset-0 h-full w-full object-cover opacity-20" />
         <div className="relative mx-auto max-w-4xl px-4 text-center">
           <p className="text-xs uppercase tracking-[0.3em] text-gold">Diversão em família</p>
           <h1 className="mt-3 font-display text-4xl md:text-6xl">Espaço de Recreação</h1>

@@ -6,9 +6,11 @@ export const Route = createFileRoute("/contactos")({
   head: () => ({
     meta: [
       { title: "Contactos — R Club Reencontro" },
-      { name: "description", content: "Rua Serpa Pinto, Cuito – Bié, Angola. WhatsApp +244 923 684 631." },
+      { name: "description", content: "Rua Serpa Pinto, Cuito – Bié, Angola. WhatsApp +244 931 243 054." },
       { property: "og:title", content: "Contactos — R Club Reencontro" },
       { property: "og:description", content: "Como chegar e como falar connosco." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: ContactosPage,

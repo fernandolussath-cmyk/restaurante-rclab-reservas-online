@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import {
   UtensilsCrossed,
@@ -13,16 +14,36 @@ import {
   MapPin,
   Phone,
   Clock,
+  Calendar,
 } from "lucide-react";
 import hero from "@/assets/hero.jpg";
 import kids from "@/assets/kids.jpg";
 import dish from "@/assets/dish.jpg";
 import garden from "@/assets/garden.jpg";
+import motorcycle from "@/assets/motorcycle.jpg";
 import music from "@/assets/music.jpg";
 import event from "@/assets/event.jpg";
-import { waLink } from "@/lib/whatsapp";
+import { waLink, formatKz } from "@/lib/whatsapp";
+import { menuQueryOptions, eventsQueryOptions } from "@/lib/queries";
+import { useCart } from "@/lib/cart-store";
+import { toast } from "sonner";
+import { Toaster } from "@/components/ui/sonner";
 
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "R Club Reencontro — Restaurante & Espaço de Lazer no Cuito" },
+      { name: "description", content: "Restaurante, take-away, parque infantil, música ao vivo e eventos no Cuito, Bié. Reserve a sua mesa ou peça pelo WhatsApp." },
+      { property: "og:title", content: "R Club Reencontro — Restaurante & Espaço de Lazer no Cuito" },
+      { property: "og:description", content: "Restaurante, take-away, parque infantil, música ao vivo e eventos no Cuito, Bié. Reserve a sua mesa ou peça pelo WhatsApp." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  loader: ({ context }) => Promise.all([
+    context.queryClient.ensureQueryData(menuQueryOptions),
+    context.queryClient.ensureQueryData(eventsQueryOptions),
+  ]),
   component: Home,
 });
 
@@ -38,6 +59,11 @@ const FEATURES = [
 ];
 
 export default function Home() {
+  const { data: menu } = useSuspenseQuery(menuQueryOptions);
+  const { data: events } = useSuspenseQuery(eventsQueryOptions);
+  const add = useCart((s) => s.add);
+  const featured = menu.filter((i) => i.available).slice(0, 3);
+  const upcoming = events.slice(0, 3);
   return (
     <div>
       {/* HERO */}
@@ -133,7 +159,7 @@ export default function Home() {
                 <p className="text-sm text-white/80">Espaço seguro e supervisionado.</p>
               </div>
             </div>
-            <FeatureCard label="Comboio para Crianças" img={garden} />
+            <FeatureCard label="Motas para Crianças" img={motorcycle} />
             <FeatureCard label="Jardim & Espaços Verdes" img={garden} />
           </div>
         </div>
@@ -141,23 +167,50 @@ export default function Home() {
 
       {/* DESTAQUES MENU */}
       <section className="bg-background py-20">
+        <Toaster position="bottom-center" />
         <div className="mx-auto max-w-6xl px-4">
           <SectionHead eyebrow="Menu" title="Sabores que reencontram" />
-          <div className="mt-12 grid gap-6 lg:grid-cols-3">
-            <div className="lg:col-span-2 overflow-hidden rounded-2xl border border-border">
-              <img src={dish} alt="Prato da casa" className="h-80 w-full object-cover" loading="lazy" />
-            </div>
-            <div className="flex flex-col justify-between rounded-2xl bg-primary p-8 text-white">
-              <div>
-                <p className="text-xs uppercase tracking-[0.25em] text-gold">Prato da Casa</p>
-                <h3 className="mt-3 font-display text-3xl">Hambúrguer Reencontro</h3>
-                <p className="mt-3 text-sm text-white/70">Preparado com receita da casa, servido com batata frita crocante.</p>
+          {featured.length > 0 ? (
+            <div className="mt-12 grid gap-6 lg:grid-cols-3">
+              <div className="lg:col-span-2 overflow-hidden rounded-2xl border border-border">
+                <img
+                  src={featured[0].image || dish}
+                  alt={featured[0].name}
+                  className="h-80 w-full object-cover"
+                  loading="lazy"
+                />
               </div>
-              <Link to="/menu" className="mt-8 inline-flex items-center gap-2 self-start rounded-full bg-gold px-5 py-2.5 text-sm font-semibold text-gold-foreground">
-                Ver Menu Completo <ArrowRight className="h-4 w-4" />
+              <div className="flex flex-col justify-between rounded-2xl bg-primary p-8 text-white">
+                <div>
+                  <p className="text-xs uppercase tracking-[0.25em] text-gold">{featured[0].category}</p>
+                  <h3 className="mt-3 font-display text-3xl">{featured[0].name}</h3>
+                  <p className="mt-3 text-sm text-white/70">{featured[0].description || "Preparado com receita da casa."}</p>
+                  <p className="mt-4 font-display text-2xl text-gold">{formatKz(featured[0].price)}</p>
+                </div>
+                <div className="mt-8 flex flex-col gap-3">
+                  <button
+                    onClick={() => {
+                      add({ id: featured[0].id, name: featured[0].name, price: featured[0].price, image: featured[0].image });
+                      toast.success(`${featured[0].name} adicionado ao carrinho`);
+                    }}
+                    className="inline-flex items-center justify-center gap-2 rounded-full bg-gold px-5 py-2.5 text-sm font-semibold text-gold-foreground transition hover:brightness-110"
+                  >
+                    Adicionar ao Carrinho <ArrowRight className="h-4 w-4" />
+                  </button>
+                  <Link to="/menu" className="inline-flex items-center justify-center gap-2 rounded-full border border-white/30 px-5 py-2.5 text-sm font-semibold transition hover:border-gold hover:text-gold">
+                    Ver Menu Completo
+                  </Link>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="mt-12 text-center">
+              <p className="text-muted-foreground">Nenhum item do menu disponível de momento.</p>
+              <Link to="/menu" className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white">
+                Ver Menu <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
-          </div>
+          )}
         </div>
       </section>
 
@@ -165,26 +218,43 @@ export default function Home() {
       <section className="bg-secondary py-20">
         <div className="mx-auto max-w-6xl px-4">
           <SectionHead eyebrow="Eventos" title="Sempre há algo a acontecer" />
-          <div className="mt-12 grid gap-6 md:grid-cols-3">
-            {[{ img: music, t: "Música ao Vivo", d: "Sextas · 20h" }, { img: event, t: "Festas de Aniversário", d: "Pacotes completos" }, { img: garden, t: "Convívios em Família", d: "Domingos" }].map((e, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: i * 0.08 }}
-                className="group overflow-hidden rounded-2xl bg-card shadow-sm transition hover:shadow-xl"
-              >
-                <div className="h-52 overflow-hidden">
-                  <img src={e.img} alt={e.t} className="h-full w-full object-cover transition duration-700 group-hover:scale-110" loading="lazy" />
-                </div>
-                <div className="p-5">
-                  <p className="text-xs uppercase tracking-[0.2em] text-gold">{e.d}</p>
-                  <h3 className="mt-2 font-display text-xl">{e.t}</h3>
-                </div>
-              </motion.div>
-            ))}
-          </div>
+          {upcoming.length > 0 ? (
+            <div className="mt-12 grid gap-6 md:grid-cols-3">
+              {upcoming.map((e, i) => {
+                const eventImage = e.image && !e.image.includes("youtube") && !e.image.includes("youtu.be") ? e.image : [music, event, garden][i % 3];
+                return (
+                  <motion.div
+                    key={e.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.5, delay: i * 0.08 }}
+                    className="group overflow-hidden rounded-2xl bg-card shadow-sm transition hover:shadow-xl"
+                  >
+                    <div className="h-52 overflow-hidden">
+                      <img
+                        src={eventImage}
+                        alt={e.title}
+                        className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
+                        loading="lazy"
+                      />
+                    </div>
+                    <div className="p-5">
+                      <p className="inline-flex items-center gap-1 text-xs uppercase tracking-[0.2em] text-gold">
+                        <Calendar className="h-3.5 w-3.5" /> {e.date || "Em breve"} {e.time && `· ${e.time}`}
+                      </p>
+                      <h3 className="mt-2 font-display text-xl">{e.title}</h3>
+                      <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{e.description}</p>
+                    </div>
+                  </motion.div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="mt-12 text-center">
+              <p className="text-muted-foreground">Nenhum evento agendado de momento. Fique atento às novidades.</p>
+            </div>
+          )}
           <div className="mt-10 text-center">
             <Link to="/eventos" className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-gold">
               Ver todos os eventos <ArrowRight className="h-4 w-4" />

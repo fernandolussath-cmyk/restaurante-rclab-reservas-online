@@ -3,7 +3,7 @@ import { useState } from "react";
 import { z } from "zod";
 import { useCart } from "@/lib/cart-store";
 import { formatKz, waLink, WHATSAPP_NUMBER } from "@/lib/whatsapp";
-import { Copy, Check, MessageCircle, Landmark, Smartphone, Hash, Bike, MapPin } from "lucide-react";
+import { Copy, Check, MessageCircle, Landmark, Smartphone, Hash, Bike, MapPin, ShoppingBag } from "lucide-react";
 
 const DELIVERY_FEE = 1000;
 
@@ -11,7 +11,11 @@ export const Route = createFileRoute("/checkout")({
   head: () => ({
     meta: [
       { title: "Checkout — R Club Reencontro" },
-      { name: "description", content: "Finalize o seu pedido e envie o comprovativo pelo WhatsApp." },
+      { name: "description", content: "Finalize o seu pedido do menu, recreação ou entrega ao domicílio e envie o comprovativo pelo WhatsApp." },
+      { property: "og:title", content: "Checkout — R Club Reencontro" },
+      { property: "og:description", content: "Finalize o seu pedido e envie o comprovativo pelo WhatsApp." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: CheckoutPage,
@@ -32,14 +36,24 @@ const schema = z.object({
   message: "Informe o endereço de entrega",
 });
 
+function generateOrderNumber() {
+  const date = new Date();
+  const yy = date.getFullYear().toString().slice(-2);
+  const mm = String(date.getMonth() + 1).padStart(2, "0");
+  const dd = String(date.getDate()).padStart(2, "0");
+  const rand = Math.floor(100 + Math.random() * 900);
+  return `RC-${yy}${mm}${dd}-${rand}`;
+}
+
 function CheckoutPage() {
   const items = useCart((s) => s.items);
   const subtotal = useCart((s) => s.total());
   const clear = useCart((s) => s.clear);
-  const [step, setStep] = useState<"form" | "pagamento">("form");
+  const [step, setStep] = useState<"form" | "pagamento" | "confirmado">("form");
   const [payload, setPayload] = useState<z.infer<typeof schema> | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [tipo, setTipo] = useState<"Restaurante" | "Take Away" | "Recreação" | "Entrega ao Domicílio">("Restaurante");
+  const [orderNumber, setOrderNumber] = useState<string>("");
   const deliveryFee = (payload?.tipo ?? tipo) === "Entrega ao Domicílio" ? DELIVERY_FEE : 0;
   const total = subtotal + deliveryFee;
 
@@ -51,6 +65,7 @@ function CheckoutPage() {
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link to="/menu" className="rounded-full bg-primary px-6 py-3 font-semibold text-white">Ver Menu</Link>
           <Link to="/recreacao" className="rounded-full border border-primary px-6 py-3 font-semibold text-primary">Espaço Recreação</Link>
+          <Link to="/reservas" className="rounded-full border border-primary px-6 py-3 font-semibold text-primary">Reservar Mesa</Link>
         </div>
       </div>
     );
@@ -74,8 +89,11 @@ function CheckoutPage() {
 
   function sendWhatsApp() {
     if (!payload) return;
+    const order = generateOrderNumber();
+    setOrderNumber(order);
     const lines = [
       `*Novo Pedido — R Club Reencontro*`,
+      `📋 Nº: #${order}`,
       ``,
       `👤 ${payload.nome}`,
       `📞 ${payload.telefone}`,
@@ -98,7 +116,7 @@ function CheckoutPage() {
       .filter(Boolean)
       .join("\n");
     window.open(waLink(lines), "_blank");
-    clear();
+    setStep("confirmado");
   }
 
   return (
@@ -226,6 +244,41 @@ function CheckoutPage() {
             <Summary items={items} subtotal={subtotal} deliveryFee={deliveryFee} total={total} />
           </div>
         )}
+
+        {step === "confirmado" && (
+          <div className="mt-8 max-w-2xl rounded-2xl border bg-card p-8 text-center">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-green-100 text-green-600">
+              <Check className="h-8 w-8" />
+            </div>
+            <h2 className="mt-4 font-display text-3xl">Pedido enviado!</h2>
+            <p className="mt-2 text-muted-foreground">
+              Obrigado, {payload?.nome}. O seu pedido <strong>#{orderNumber}</strong> foi enviado para o WhatsApp.
+            </p>
+            <div className="mt-6 rounded-lg bg-gold/10 p-4 text-left text-sm text-primary">
+              <p className="font-semibold">Próximos passos:</p>
+              <ol className="mt-2 list-decimal space-y-1 pl-4">
+                <li>Abra o WhatsApp e envie a mensagem pré-preenchida.</li>
+                <li>Anexe o comprovativo de pagamento no mesmo chat.</li>
+                <li>Aguarde a confirmação da nossa equipa.</li>
+              </ol>
+            </div>
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <Link
+                to="/menu"
+                onClick={() => clear()}
+                className="rounded-full bg-primary px-6 py-3 font-semibold text-white transition hover:bg-gold hover:text-gold-foreground"
+              >
+                Limpar carrinho e continuar
+              </Link>
+              <button
+                onClick={() => clear()}
+                className="rounded-full border border-primary px-6 py-3 font-semibold text-primary transition hover:bg-primary hover:text-white"
+              >
+                Limpar carrinho
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -250,10 +303,19 @@ function Summary({ items, subtotal, deliveryFee, total }: { items: ReturnType<ty
   return (
     <aside className="h-fit rounded-2xl border bg-card p-6">
       <h3 className="font-display text-lg">Resumo do pedido</h3>
-      <ul className="mt-4 space-y-2 text-sm">
+      <ul className="mt-4 space-y-3 text-sm">
         {items.map((i) => (
-          <li key={i.id} className="flex justify-between">
-            <span>{i.quantity}× {i.name}</span>
+          <li key={i.id} className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              {i.image ? (
+                <img src={i.image} alt={i.name} className="h-12 w-12 rounded-md object-cover" />
+              ) : (
+                <div className="flex h-12 w-12 items-center justify-center rounded-md bg-secondary">
+                  <ShoppingBag className="h-5 w-5 text-muted-foreground" />
+                </div>
+              )}
+              <span>{i.quantity}× {i.name}</span>
+            </div>
             <span className="font-medium">{formatKz(i.price * i.quantity)}</span>
           </li>
         ))}

@@ -18,6 +18,8 @@ export const Route = createFileRoute("/menu")({
       { name: "description", content: "Menu digital do R Club Reencontro: sopas, pratos principais, petiscos, bebidas e sobremesas em Cuito, Bié." },
       { property: "og:title", content: "Menu — R Club Reencontro" },
       { property: "og:description", content: "Descubra os nossos sabores. Peça já pelo WhatsApp." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   loader: ({ context }) => context.queryClient.ensureQueryData(menuQueryOptions),
