@@ -16,6 +16,8 @@ const NAV = [
   { to: "/contactos", label: "Contactos" },
 ] as const;
 
+const logoSrc = `${import.meta.env.BASE_URL}images/logo-rclub.jpg`;
+
 export function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -37,7 +39,7 @@ export function Header() {
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:py-4">
         <Link to="/" className="flex items-center text-primary-foreground">
           <img
-            src="/images/logo-rclub.jpg"
+            src={logoSrc}
             alt="R Club Reencontro"
             className="h-14 w-[84px] rounded-md object-contain bg-black sm:h-16 sm:w-[96px]"
           />
