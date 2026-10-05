@@ -152,3 +152,17 @@
     color: var(--color-foreground);
   }
 }
+
+/* Oculta a marca d'água/badge do Lovable na visualização do aplicativo. */
+#lovable-badge,
+[data-lovable-badge],
+.lovable-badge,
+.lovable-badge-container,
+[id*="lovable-badge"],
+[class*="lovable-badge"],
+a[href*="lovable.dev"][target="_blank"] {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
