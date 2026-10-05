@@ -35,14 +35,12 @@ export function Header() {
       )}
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:py-4">
-        <Link to="/" className="flex items-center gap-2 text-primary-foreground">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full border border-gold bg-primary text-gold font-display text-lg font-bold">
-            R
-          </div>
-          <div className="hidden leading-tight sm:block">
-            <div className="font-display text-lg text-white">R Club</div>
-            <div className="text-[10px] tracking-[0.2em] text-gold uppercase">Reencontro</div>
-          </div>
+        <Link to="/" className="flex items-center text-primary-foreground">
+          <img
+            src="/images/logo-rclub.jpg"
+            alt="R Club Reencontro"
+            className="h-14 w-[84px] rounded-md object-contain bg-black sm:h-16 sm:w-[96px]"
+          />
         </Link>
 
         <nav className="hidden items-center gap-6 lg:flex">
