@@ -7,11 +7,11 @@ export function Footer() {
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 md:grid-cols-4">
         <div>
           <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full border border-gold text-gold font-display text-xl font-bold">R</div>
-            <div>
-              <div className="font-display text-xl">R Club</div>
-              <div className="text-[10px] tracking-[0.2em] text-gold uppercase">Reencontro</div>
-            </div>
+            <img
+              src="/images/logo-rclub.jpg"
+              alt="R Club Reencontro"
+              className="h-16 w-[96px] rounded-md object-contain bg-black"
+            />
           </div>
           <p className="mt-4 text-sm text-white/60">
             Mais do que um restaurante. Um lugar para criar momentos inesquecíveis com toda a família.
