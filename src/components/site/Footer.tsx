@@ -1,6 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { MapPin, Phone, Clock } from "lucide-react";
 
+const logoSrc = `${import.meta.env.BASE_URL}images/logo-rclub.jpg`;
+
 export function Footer() {
   return (
     <footer className="bg-[#0a0a0a] text-white">
@@ -8,7 +10,7 @@ export function Footer() {
         <div>
           <div className="flex items-center gap-3">
             <img
-              src="/images/logo-rclub.jpg"
+              src={logoSrc}
               alt="R Club Reencontro"
               className="h-16 w-[96px] rounded-md object-contain bg-black"
             />
