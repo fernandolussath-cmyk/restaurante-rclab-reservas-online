@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { MapPin, Phone, Clock } from "lucide-react";
-import logoSrc from "@/assets/logo-rclub-embedded.svg";
+import { RClubLogo } from "./RClubLogo";
 
 export function Footer() {
   return (
@@ -8,11 +8,7 @@ export function Footer() {
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 md:grid-cols-4">
         <div>
           <div className="flex items-center gap-3">
-            <img
-              src={logoSrc}
-              alt="R Club Reencontro"
-              className="h-16 w-[96px] rounded-md object-contain"
-            />
+            <RClubLogo className="h-16 w-[96px]" />
           </div>
           <p className="mt-4 text-sm text-white/60">
             Mais do que um restaurante. Um lugar para criar momentos inesquecíveis com toda a família.
