@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { adminLogin, adminWriteSheet } from "@/lib/admin.functions";
 import { announcementsQueryOptions, eventsQueryOptions, menuQueryOptions, recreationQueryOptions } from "@/lib/queries";
 import type { Announcement, EventItem, MenuItem, RecreationItem } from "@/lib/sheets-types";
+import { Toaster } from "@/components/ui/sonner";
 
 export const Route = createFileRoute("/gestao-rclub")({
   head: () => ({ meta: [{ title: "Gestão — R Club Reencontro" }, { name: "robots", content: "noindex,nofollow,noarchive" }] }),
