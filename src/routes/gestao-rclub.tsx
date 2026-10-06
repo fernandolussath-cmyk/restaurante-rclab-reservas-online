@@ -19,6 +19,7 @@ function AdminPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [loginError, setLoginError] = useState("");
   const [tab, setTab] = useState<Tab>("menu");
   const [saving, setSaving] = useState(false);
   const queryClient = useQueryClient();
@@ -41,11 +42,29 @@ function AdminPage() {
 
   async function login(e: FormEvent) {
     e.preventDefault();
+    setLoginError("");
     try {
       const result = await adminLogin({ data: { email, password } });
+      if (!result.ok) {
+        const message =
+          result.reason === "not_configured"
+            ? "A administração ainda não está configurada no ambiente de produção."
+            : result.reason === "invalid_credentials"
+              ? "Email ou palavra-passe incorretos."
+              : "Não foi possível concluir o acesso. Tente novamente.";
+        setLoginError(message);
+        toast.error(message);
+        return;
+      }
       window.sessionStorage.setItem("rclub_admin_token", result.token);
-      setToken(result.token); setPassword(""); toast.success("Acesso autorizado");
-    } catch { toast.error("Email ou palavra-passe incorretos"); }
+      setToken(result.token);
+      setPassword("");
+      toast.success("Acesso autorizado");
+    } catch {
+      const message = "Não foi possível contactar a área de administração. Tente novamente.";
+      setLoginError(message);
+      toast.error(message);
+    }
   }
 
   function logout() { window.sessionStorage.removeItem("rclub_admin_token"); setToken(""); }
@@ -65,7 +84,21 @@ function AdminPage() {
     finally { setSaving(false); }
   }
 
-  if (!token) return <Login email={email} password={password} showPassword={showPassword} setEmail={setEmail} setPassword={setPassword} setShowPassword={setShowPassword} onSubmit={login} />;
+  if (!token) return (
+    <>
+      <Toaster position="top-center" richColors />
+      <Login
+        email={email}
+        password={password}
+        showPassword={showPassword}
+        loginError={loginError}
+        setEmail={setEmail}
+        setPassword={setPassword}
+        setShowPassword={setShowPassword}
+        onSubmit={login}
+      />
+    </>
+  );
 
   const tabs: [Tab, string, typeof Utensils][] = [["menu", "Menu", Utensils], ["eventos", "Eventos", CalendarDays], ["anuncios", "Anúncios", Megaphone], ["recreacao", "Recreação", Gamepad2]];
   return <div className="min-h-screen bg-slate-50 text-slate-900">
@@ -78,8 +111,9 @@ function AdminPage() {
   </div>;
 }
 
-function Login({ email,password,showPassword,setEmail,setPassword,setShowPassword,onSubmit }:{email:string;password:string;showPassword:boolean;setEmail:Dispatch<SetStateAction<string>>;setPassword:Dispatch<SetStateAction<string>>;setShowPassword:Dispatch<SetStateAction<boolean>>;onSubmit:(e:FormEvent)=>void}) {
-  return <div className="min-h-screen bg-[#062f20] px-4 py-12 text-white"><div className="mx-auto max-w-sm"><div className="mb-8 text-center"><div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-gold/50 text-gold"><LogIn/></div><p className="text-xs uppercase tracking-[0.3em] text-gold">Área reservada</p><h1 className="mt-2 font-display text-3xl">Gestão R Club</h1><p className="mt-2 text-sm text-white/60">Acesso exclusivo à administração.</p></div><form onSubmit={onSubmit} className="space-y-4 rounded-2xl border border-white/10 bg-black/20 p-6"><label className="block text-sm">Email<input value={email} onChange={e=>setEmail(e.target.value)} type="email" required className="mt-1 w-full rounded-xl border border-white/15 bg-black/20 px-4 py-3 text-white outline-none"/></label><label className="block text-sm">Palavra-passe<div className="relative mt-1"><input value={password} onChange={e=>setPassword(e.target.value)} type={showPassword?"text":"password"} required className="w-full rounded-xl border border-white/15 bg-black/20 px-4 py-3 pr-11 text-white outline-none"/><button type="button" onClick={()=>setShowPassword(v=>!v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/60">{showPassword?<EyeOff size={18}/>:<Eye size={18}/>}</button></div></label><button className="flex w-full items-center justify-center gap-2 rounded-xl bg-gold px-4 py-3 font-semibold text-black"><LogIn size={18}/> Entrar</button></form></div></div>;
+function Login({ email,password,showPassword,loginError,setEmail,setPassword,setShowPassword,onSubmit }:{email:string;password:string;showPassword:boolean;loginError:string;setEmail:Dispatch<SetStateAction<string>>;setPassword:Dispatch<SetStateAction<string>>;setShowPassword:Dispatch<SetStateAction<boolean>>;onSubmit:(e:FormEvent)=>void}) {
+  return <div className="min-h-screen bg-[#062f20] px-4 py-12 text-white"><div className="mx-auto max-w-sm"><div className="mb-8 text-center"><div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-gold/50 text-gold"><LogIn/></div><p className="text-xs uppercase tracking-[0.3em] text-gold">Área reservada</p><h1 className="mt-2 font-display text-3xl">Gestão R Club</h1><p className="mt-2 text-sm text-white/60">Acesso exclusivo à administração.</p></div><form onSubmit={onSubmit} className="space-y-4 rounded-2xl border border-white/10 bg-black/20 p-6"><label className="block text-sm">Email<input value={email} onChange={e=>setEmail(e.target.value)} type="email" required className="mt-1 w-full rounded-xl border border-white/15 bg-black/20 px-4 py-3 text-white outline-none"/></label><label className="block text-sm">Palavra-passe<div className="relative mt-1"><input value={password} onChange={e=>setPassword(e.target.value)} type={showPassword?"text":"password"} required className="w-full rounded-xl border border-white/15 bg-black/20 px-4 py-3 pr-11 text-white outline-none"/><button type="button" onClick={()=>setShowPassword(v=>!v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/60">{showPassword?<EyeOff size={18}/>:<Eye size={18}/>}</button></div></label>{loginError && <div role="alert" className="rounded-xl border border-red-300/20 bg-red-950/30 px-3 py-2 text-sm text-red-200">{loginError}</div>}
+<button type="submit" className="flex w-full items-center justify-center gap-2 rounded-xl bg-gold px-4 py-3 font-semibold text-black"><LogIn size={18}/> Entrar</button></form></div></div>;
 }
 
 function Field({label,value,onChange,type="text"}:{label:string;value:string|number;onChange:(v:string)=>void;type?:string}) { return <label className="block text-xs font-medium text-slate-600">{label}<input type={type} value={value} onChange={e=>onChange(e.target.value)} className="mt-1 w-full rounded-lg border bg-white px-3 py-2 text-sm outline-none focus:border-emerald-700"/></label>; }
