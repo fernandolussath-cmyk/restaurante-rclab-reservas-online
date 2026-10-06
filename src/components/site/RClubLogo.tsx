@@ -6,7 +6,13 @@ export function RClubLogo({ className = "" }: { className?: string }) {
       aria-label="R Club Reencontro"
       role="img"
       className={className}
-      style={{ display: "inline-block", lineHeight: 0 }}
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+        overflow: "hidden",
+        lineHeight: 0,
+      }}
       dangerouslySetInnerHTML={{ __html: logoSvg }}
     />
   );
