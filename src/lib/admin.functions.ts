@@ -11,7 +11,22 @@ function env(name: string) {
 
 function base64url(input: Uint8Array | string) {
   const bytes = typeof input === "string" ? new TextEncoder().encode(input) : input;
-  return Buffer.from(bytes).toString("base64url");
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(binary)
+    .replace(/\\+/g, "-")
+    .replace(/\\//g, "_")
+    .replace(/=+$/g, "");
+}
+
+function fromBase64url(value: string) {
+  const base64 = value.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (value.length % 4)) % 4);
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
 }
 
 async function sign(value: string, secret: string) {
@@ -37,7 +52,7 @@ async function verifySession(token: string) {
   const expected = await sign(payload, env("RCLUB_ADMIN_SECRET"));
   if (signature !== expected) return false;
   try {
-    const data = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as { email?: string; exp?: number };
+    const data = JSON.parse(fromBase64url(payload)) as { email?: string; exp?: number };
     return data.email === env("RCLUB_ADMIN_EMAIL") && !!data.exp && data.exp > Date.now();
   } catch {
     return false;
