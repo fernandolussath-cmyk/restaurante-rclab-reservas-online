@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { adminLogin, adminWriteSheet } from "@/lib/admin.functions";
+import { adminUploadImage } from "@/lib/admin-upload.functions";
 import { announcementsQueryOptions, eventsQueryOptions, menuQueryOptions, recreationQueryOptions } from "@/lib/queries";
 import type { Announcement, EventItem, MenuItem, RecreationItem } from "@/lib/sheets-types";
 import { Toaster } from "@/components/ui/sonner";
@@ -17,10 +18,6 @@ export const Route = createFileRoute("/gestao-rclub")({
 });
 
 type Tab = "menu" | "eventos" | "anuncios" | "recreacao";
-
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
-const IMAGE_BUCKET = "rclub-images";
 
 function AdminPage() {
   const [token, setToken] = useState("");
@@ -270,32 +267,19 @@ function ImageUploader({token,value,onChange}:{token:string;value:string;onChang
       toast.error("A foto deve ter no máximo 5 MB.");
       return;
     }
-    if (!SUPABASE_URL || !SUPABASE_KEY) {
-      toast.error("O armazenamento de fotos não está configurado.");
-      return;
-    }
+
     setUploading(true);
     try {
-      const extension = file.type === "image/jpeg" ? "jpg" : file.type.split("/")[1];
-      const safeName = file.name.replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/-+/g, "-").replace(/^[-.]+|[-.]+$/g, "").slice(0, 100) || `foto.${extension}`;
-      const path = `admin/${crypto.randomUUID()}-${safeName}`;
-      const response = await fetch(`${SUPABASE_URL.replace(/\/$/, "")}/storage/v1/object/${IMAGE_BUCKET}/${path}`, {
-        method: "POST",
-        headers: {
-          apikey: SUPABASE_KEY,
-          Authorization: `Bearer ${SUPABASE_KEY}`,
-          "Content-Type": file.type,
-          "cache-control": "31536000",
-          "x-upsert": "false",
+      const base64 = await fileToBase64(file);
+      const result = await adminUploadImage({
+        data: {
+          token,
+          fileName: file.name,
+          contentType: file.type as "image/jpeg" | "image/png" | "image/webp",
+          base64,
         },
-        body: await file.arrayBuffer(),
       });
-      if (!response.ok) {
-        const detail = await response.text();
-        console.error("Image upload failed", response.status, detail);
-        throw new Error("Não foi possível carregar a foto.");
-      }
-      onChange(`${SUPABASE_URL.replace(/\/$/, "")}/storage/v1/object/public/${IMAGE_BUCKET}/${path}`);
+      onChange(result.url);
       toast.success("Foto carregada com sucesso");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Não foi possível carregar a foto.");
@@ -305,8 +289,10 @@ function ImageUploader({token,value,onChange}:{token:string;value:string;onChang
   }
 
   return <div className="space-y-2">
-    <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={e=>{void selectFile(e.target.files?.[0]);e.currentTarget.value="";}}/>
-    <button type="button" disabled={uploading} onClick={()=>inputRef.current?.click()} className="flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-emerald-700 px-3 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-50 disabled:opacity-50">
+    <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden"
+      onChange={e=>{void selectFile(e.target.files?.[0]);e.currentTarget.value="";}}/>
+    <button type="button" disabled={uploading} onClick={()=>inputRef.current?.click()}
+      className="flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-emerald-700 px-3 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-50 disabled:opacity-50">
       {uploading?<RefreshCw className="animate-spin" size={15}/>:<ImagePlus size={15}/>}
       {uploading?"A carregar…":value?"Substituir foto":"Escolher foto"}
     </button>
@@ -315,6 +301,15 @@ function ImageUploader({token,value,onChange}:{token:string;value:string;onChang
       <button type="button" onClick={()=>onChange("")} className="absolute right-1 top-1 rounded-full bg-white/90 p-1 text-red-600 shadow" title="Remover foto"><X size={14}/></button>
     </div> : <div className="flex h-28 items-center justify-center rounded-lg border border-dashed text-xs text-slate-400">Sem foto</div>}
   </div>;
+}
+
+function fileToBase64(file: File): Promise<string> {
+  return new Promise((resolve,reject)=>{
+    const reader = new FileReader();
+    reader.onload = ()=>{ const result=String(reader.result||""); resolve(result.includes(",")?result.split(",")[1]:result); };
+    reader.onerror = ()=>reject(new Error("Não foi possível ler a foto selecionada."));
+    reader.readAsDataURL(file);
+  });
 }
 
 function padRows(values: (string | number | boolean)[][], width: number) {
