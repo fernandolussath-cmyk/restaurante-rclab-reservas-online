@@ -37,7 +37,7 @@ export function Header() {
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:py-4">
         <Link to="/" className="flex items-center text-primary-foreground">
-          <RClubLogo className="h-14 w-14 sm:h-16 sm:w-16" />
+          <RClubLogo className="h-16 w-16 rounded-full bg-black/70 p-1 ring-1 ring-gold/40 sm:h-[72px] sm:w-[72px]" />
         </Link>
 
         <nav className="hidden items-center gap-6 lg:flex">
