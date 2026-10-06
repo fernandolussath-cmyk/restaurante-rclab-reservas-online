@@ -107,17 +107,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       {
         rel: "icon",
-        type: "image/jpeg",
-        href: "/images/logo-rclub.jpg",
+        type: "image/png",
+        href: "/favicon.png",
       },
       {
         rel: "shortcut icon",
-        type: "image/jpeg",
-        href: "/images/logo-rclub.jpg",
+        type: "image/png",
+        href: "/favicon.png",
       },
       {
         rel: "apple-touch-icon",
-        href: "/images/logo-rclub.jpg",
+        type: "image/png",
+        href: "/favicon.png",
       },
     ],
   }),
