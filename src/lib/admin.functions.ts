@@ -3,6 +3,10 @@ import { z } from "zod";
 
 const GATEWAY = "https://connector-gateway.lovable.dev/google_sheets/v4";
 
+type AdminLoginResult =
+  | { ok: true; token: string }
+  | { ok: false; reason: "not_configured" | "invalid_credentials" | "server_error" };
+
 function env(name: string) {
   const value = process.env[name];
   if (!value) throw new Error(`Configuração em falta: ${name}`);
@@ -61,10 +65,29 @@ async function verifySession(token: string) {
 
 export const adminLogin = createServerFn({ method: "POST" })
   .inputValidator(z.object({ email: z.string().email(), password: z.string().min(1) }))
-  .handler(async ({ data }) => {
-    const valid = data.email.toLowerCase() === env("RCLUB_ADMIN_EMAIL").toLowerCase() && data.password === env("RCLUB_ADMIN_PASSWORD");
-    if (!valid) throw new Error("Credenciais inválidas");
-    return { token: await createSession(data.email.toLowerCase()) };
+  .handler(async ({ data }): Promise<AdminLoginResult> => {
+    try {
+      const adminEmail = process.env.RCLUB_ADMIN_EMAIL;
+      const adminPassword = process.env.RCLUB_ADMIN_PASSWORD;
+      const adminSecret = process.env.RCLUB_ADMIN_SECRET;
+
+      if (!adminEmail || !adminPassword || !adminSecret) {
+        console.error("[admin] missing RCLUB_ADMIN_* configuration");
+        return { ok: false, reason: "not_configured" };
+      }
+
+      const valid =
+        data.email.trim().toLowerCase() === adminEmail.trim().toLowerCase() &&
+        data.password === adminPassword;
+
+      if (!valid) return { ok: false, reason: "invalid_credentials" };
+
+      const token = await createSession(data.email.trim().toLowerCase());
+      return { ok: true, token };
+    } catch (error) {
+      console.error("[admin] login failed", error);
+      return { ok: false, reason: "server_error" };
+    }
   });
 
 export const adminWriteSheet = createServerFn({ method: "POST" })
