@@ -8,7 +8,7 @@ export function Footer() {
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 md:grid-cols-4">
         <div>
           <div className="flex items-center gap-3">
-            <RClubLogo className="h-16 w-[96px]" />
+            <RClubLogo className="h-28 w-28 rounded-full bg-black/70 p-1.5 ring-1 ring-gold/30" />
           </div>
           <p className="mt-4 text-sm text-white/60">
             Mais do que um restaurante. Um lugar para criar momentos inesquecíveis com toda a família.
