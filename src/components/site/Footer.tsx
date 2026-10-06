@@ -61,6 +61,14 @@ export function Footer() {
               fernandolussath@gmail.com
             </a>
           </div>
+          <div className="mt-3">
+            <Link
+              to="/gestao-rclub"
+              className="text-[11px] text-white/25 transition hover:text-gold/70"
+            >
+              Administração
+            </Link>
+          </div>
         </div>
       </div>
     </footer>
