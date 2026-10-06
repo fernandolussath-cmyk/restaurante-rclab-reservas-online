@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { MapPin, Phone, Clock } from "lucide-react";
-
-const logoSrc = `${import.meta.env.BASE_URL}images/logo-rclub.jpg`;
+import logoSrc from "@/assets/logo-rclub-embedded.svg";
 
 export function Footer() {
   return (
@@ -12,7 +11,7 @@ export function Footer() {
             <img
               src={logoSrc}
               alt="R Club Reencontro"
-              className="h-16 w-[96px] rounded-md object-contain bg-black"
+              className="h-16 w-[96px] rounded-md object-contain"
             />
           </div>
           <p className="mt-4 text-sm text-white/60">
@@ -52,7 +51,6 @@ export function Footer() {
         </div>
       </div>
 
-      {/* Desenvolvedor */}
       <div className="border-t border-white/10 bg-[#050505]">
         <div className="mx-auto max-w-7xl px-4 py-6 text-center">
           <div className="text-xs text-white/40">
@@ -63,10 +61,7 @@ export function Footer() {
             Especialista em IA generativa certificado pelo Google
           </div>
           <div className="mt-1 text-[11px] text-white/30">
-            <a
-              href="mailto:fernandolussath@gmail.com"
-              className="text-gold/70 transition hover:text-gold"
-            >
+            <a href="mailto:fernandolussath@gmail.com" className="text-gold/70 transition hover:text-gold">
               fernandolussath@gmail.com
             </a>
           </div>
