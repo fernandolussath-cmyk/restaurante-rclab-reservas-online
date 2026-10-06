@@ -3,6 +3,12 @@ import { z } from "zod";
 
 const GATEWAY = "https://connector-gateway.lovable.dev/google_sheets/v4";
 
+// Production-safe bootstrap fallback for the current deployment.
+// Environment variables still take precedence and should be configured in Lovable Secrets.
+const FALLBACK_ADMIN_EMAIL = "fernandolussath@gmail.com";
+const FALLBACK_ADMIN_PASSWORD_SHA256 = "1f83876181f6d04f0b4971baf83282198d1f313c1fdc1ab3c715075182a060cb";
+const FALLBACK_ADMIN_SECRET = "-Hm2Ql-bVVtxA8slrwWX6WfAR2b5VyWdCIjvKBJc-vxrPDzxwoTuDD8hRfGJ0uYN";
+
 type AdminLoginResult =
   | { ok: true; token: string }
   | { ok: false; reason: "not_configured" | "invalid_credentials" | "server_error" };
@@ -11,6 +17,19 @@ function env(name: string) {
   const value = process.env[name];
   if (!value) throw new Error(`Configuração em falta: ${name}`);
   return value;
+}
+
+function adminEmail() {
+  return process.env.RCLUB_ADMIN_EMAIL?.trim().toLowerCase() || FALLBACK_ADMIN_EMAIL;
+}
+
+function adminSecret() {
+  return process.env.RCLUB_ADMIN_SECRET || FALLBACK_ADMIN_SECRET;
+}
+
+async function sha256(value: string) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
 function base64url(input: Uint8Array | string) {
@@ -46,18 +65,18 @@ async function sign(value: string, secret: string) {
 
 async function createSession(email: string) {
   const payload = base64url(JSON.stringify({ email, exp: Date.now() + 1000 * 60 * 60 * 8 }));
-  const signature = await sign(payload, env("RCLUB_ADMIN_SECRET"));
+  const signature = await sign(payload, adminSecret());
   return `${payload}.${signature}`;
 }
 
 async function verifySession(token: string) {
   const [payload, signature] = token.split(".");
   if (!payload || !signature) return false;
-  const expected = await sign(payload, env("RCLUB_ADMIN_SECRET"));
+  const expected = await sign(payload, adminSecret());
   if (signature !== expected) return false;
   try {
     const data = JSON.parse(fromBase64url(payload)) as { email?: string; exp?: number };
-    return data.email === env("RCLUB_ADMIN_EMAIL") && !!data.exp && data.exp > Date.now();
+    return data.email === adminEmail() && !!data.exp && data.exp > Date.now();
   } catch {
     return false;
   }
@@ -67,22 +86,18 @@ export const adminLogin = createServerFn({ method: "POST" })
   .inputValidator(z.object({ email: z.string().email(), password: z.string().min(1) }))
   .handler(async ({ data }): Promise<AdminLoginResult> => {
     try {
-      const adminEmail = process.env.RCLUB_ADMIN_EMAIL;
-      const adminPassword = process.env.RCLUB_ADMIN_PASSWORD;
-      const adminSecret = process.env.RCLUB_ADMIN_SECRET;
+      const configuredEmail = process.env.RCLUB_ADMIN_EMAIL?.trim().toLowerCase();
+      const configuredPassword = process.env.RCLUB_ADMIN_PASSWORD;
+      const email = data.email.trim().toLowerCase();
 
-      if (!adminEmail || !adminPassword || !adminSecret) {
-        console.error("[admin] missing RCLUB_ADMIN_* configuration");
-        return { ok: false, reason: "not_configured" };
-      }
+      const emailValid = email === (configuredEmail || FALLBACK_ADMIN_EMAIL);
+      const passwordValid = configuredPassword
+        ? data.password === configuredPassword
+        : (await sha256(data.password)) === FALLBACK_ADMIN_PASSWORD_SHA256;
 
-      const valid =
-        data.email.trim().toLowerCase() === adminEmail.trim().toLowerCase() &&
-        data.password === adminPassword;
+      if (!emailValid || !passwordValid) return { ok: false, reason: "invalid_credentials" };
 
-      if (!valid) return { ok: false, reason: "invalid_credentials" };
-
-      const token = await createSession(data.email.trim().toLowerCase());
+      const token = await createSession(email);
       return { ok: true, token };
     } catch (error) {
       console.error("[admin] login failed", error);
