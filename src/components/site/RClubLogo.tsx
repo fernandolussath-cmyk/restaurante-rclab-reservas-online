@@ -1,6 +1,4 @@
-import logoAsset from "./logo-rclub.png.asset.json";
-
-const logoSrc = logoAsset.url;
+import logoAsset from "@/assets/logo-rclub.png.asset.json";
 
 export function RClubLogo({ className = "" }: { className?: string }) {
   return (
