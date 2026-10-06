@@ -94,11 +94,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:title", content: "R Club Reencontro — Restaurante & Espaço de Lazer no Cuito" },
       { property: "og:description", content: "Restaurante, take-away, parque infantil, música ao vivo e eventos no Cuito, Bié. Reserve a sua mesa." },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "/images/logo-rclub.jpg" },
+      { property: "og:image", content: "https://restaurante-rclab-reservas-online.lovable.app/images/logo-rclub.jpg" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:title", content: "R Club Reencontro — Restaurante & Espaço de Lazer no Cuito" },
       { name: "twitter:description", content: "Restaurante, take-away, parque infantil, música ao vivo e eventos no Cuito, Bié. Reserve a sua mesa." },
-      { name: "twitter:image", content: "/images/logo-rclub.jpg" },
+      { name: "twitter:image", content: "https://restaurante-rclab-reservas-online.lovable.app/images/logo-rclub.jpg" },
     ],
     links: [
       {
@@ -107,17 +107,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       {
         rel: "icon",
-        type: "image/jpeg",
-        href: "/images/logo-rclub.jpg",
+        type: "image/png",
+        href: "/favicon.png",
       },
       {
         rel: "shortcut icon",
-        type: "image/jpeg",
-        href: "/images/logo-rclub.jpg",
+        type: "image/png",
+        href: "/favicon.png",
       },
       {
         rel: "apple-touch-icon",
-        href: "/images/logo-rclub.jpg",
+        type: "image/png",
+        href: "/favicon.png",
       },
     ],
   }),
