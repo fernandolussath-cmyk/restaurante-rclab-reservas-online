@@ -1,4 +1,4 @@
-import logoAsset from "@/assets/logo-rclub.png.asset.json";
+import logoAsset from "@/assets/logo-rclub-header.png.asset.json";
 
 const logoSrc = logoAsset.url;
 
