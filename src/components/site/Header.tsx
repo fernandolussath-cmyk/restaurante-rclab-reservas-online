@@ -4,6 +4,7 @@ import { Menu as MenuIcon, X, MessageCircle } from "lucide-react";
 import { CartDrawer } from "./CartDrawer";
 import { waLink } from "@/lib/whatsapp";
 import { cn } from "@/lib/utils";
+import logoSrc from "@/assets/logo-rclub-embedded.svg";
 
 const NAV = [
   { to: "/", label: "Início" },
@@ -15,8 +16,6 @@ const NAV = [
   { to: "/galeria", label: "Galeria" },
   { to: "/contactos", label: "Contactos" },
 ] as const;
-
-const logoSrc = `${import.meta.env.BASE_URL}images/logo-rclub.jpg`;
 
 export function Header() {
   const [scrolled, setScrolled] = useState(false);
@@ -41,7 +40,7 @@ export function Header() {
           <img
             src={logoSrc}
             alt="R Club Reencontro"
-            className="h-14 w-[84px] rounded-md object-contain bg-black sm:h-16 sm:w-[96px]"
+            className="h-14 w-[84px] rounded-md object-contain sm:h-16 sm:w-[96px]"
           />
         </Link>
 
