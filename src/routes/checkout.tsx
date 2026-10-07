@@ -4,6 +4,7 @@ import { z } from "zod";
 import { useCart } from "@/lib/cart-store";
 import { formatKz, waLink, WHATSAPP_NUMBER } from "@/lib/whatsapp";
 import { Copy, Check, MessageCircle, Landmark, Smartphone, Hash, Bike, MapPin, ShoppingBag } from "lucide-react";
+import { KursinhaPayButton } from "@/components/site/KursinhaPayButton";
 
 const DELIVERY_FEE = 1000;
 
@@ -204,6 +205,15 @@ function CheckoutPage() {
                   <li>A reserva/pedido é confirmado após validação do comprovativo.</li>
                 </ol>
               </div>
+
+              <KursinhaPayButton
+                reference={`RC-${payload.telefone.replace(/\D/g, "")}-${items.length}`}
+                description={`Pedido R Club (${payload.tipo})`}
+                amount={total}
+                customerName={payload.nome}
+                customerPhone={payload.telefone}
+              />
+              <p className="text-center text-xs uppercase tracking-widest text-muted-foreground">ou pague manualmente</p>
 
               <PaymentBlock
                 icon={<Landmark className="h-5 w-5" />}
