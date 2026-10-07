@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { z } from "zod";
 import { waLink, WHATSAPP_NUMBER } from "@/lib/whatsapp";
+import { KursinhaPayButton } from "@/components/site/KursinhaPayButton";
 
 export const Route = createFileRoute("/reservas")({
   head: () => ({
@@ -127,6 +128,15 @@ function ReservasPage() {
                 <li>Aguarde a confirmação da nossa equipa.</li>
                 <li>Em caso de dúvida, contacte-nos diretamente pelo WhatsApp.</li>
               </ol>
+            </div>
+            <div className="mt-6">
+              <KursinhaPayButton
+                label="Pagar sinal da reserva online"
+                reference={`RES-${(data?.telefone ?? "").replace(/\D/g, "")}`}
+                description={`Reserva de mesa ${data?.data ?? ""} ${data?.hora ?? ""}`}
+                customerName={data?.nome}
+                customerPhone={data?.telefone}
+              />
             </div>
             <button
               onClick={() => setSent(false)}
