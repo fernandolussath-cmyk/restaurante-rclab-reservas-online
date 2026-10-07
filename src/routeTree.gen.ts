@@ -14,6 +14,7 @@ import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as ContactosRouteImport } from './routes/contactos'
 import { Route as EventosRouteImport } from './routes/eventos'
 import { Route as GaleriaRouteImport } from './routes/galeria'
+import { Route as GestaoRclubRouteImport } from './routes/gestao-rclub'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as MenuRouteImport } from './routes/menu'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
@@ -47,6 +48,11 @@ const EventosRoute = EventosRouteImport.update({
 const GaleriaRoute = GaleriaRouteImport.update({
   id: '/galeria',
   path: '/galeria',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GestaoRclubRoute = GestaoRclubRouteImport.update({
+  id: '/gestao-rclub',
+  path: '/gestao-rclub',
   getParentRoute: () => rootRouteImport,
 } as any)
 const McpRoute = McpRouteImport.update({
@@ -104,6 +110,7 @@ export interface FileRoutesByFullPath {
   '/contactos': typeof ContactosRoute
   '/eventos': typeof EventosRoute
   '/galeria': typeof GaleriaRoute
+  '/gestao-rclub': typeof GestaoRclubRoute
   '/mcp': typeof McpRoute
   '/menu': typeof MenuRoute
   '/privacidade': typeof PrivacidadeRoute
@@ -120,6 +127,7 @@ export interface FileRoutesByTo {
   '/contactos': typeof ContactosRoute
   '/eventos': typeof EventosRoute
   '/galeria': typeof GaleriaRoute
+  '/gestao-rclub': typeof GestaoRclubRoute
   '/mcp': typeof McpRoute
   '/menu': typeof MenuRoute
   '/privacidade': typeof PrivacidadeRoute
@@ -137,6 +145,7 @@ export interface FileRoutesById {
   '/contactos': typeof ContactosRoute
   '/eventos': typeof EventosRoute
   '/galeria': typeof GaleriaRoute
+  '/gestao-rclub': typeof GestaoRclubRoute
   '/mcp': typeof McpRoute
   '/menu': typeof MenuRoute
   '/privacidade': typeof PrivacidadeRoute
@@ -155,6 +164,7 @@ export interface FileRouteTypes {
     | '/contactos'
     | '/eventos'
     | '/galeria'
+    | '/gestao-rclub'
     | '/mcp'
     | '/menu'
     | '/privacidade'
@@ -171,6 +181,7 @@ export interface FileRouteTypes {
     | '/contactos'
     | '/eventos'
     | '/galeria'
+    | '/gestao-rclub'
     | '/mcp'
     | '/menu'
     | '/privacidade'
@@ -187,6 +198,7 @@ export interface FileRouteTypes {
     | '/contactos'
     | '/eventos'
     | '/galeria'
+    | '/gestao-rclub'
     | '/mcp'
     | '/menu'
     | '/privacidade'
@@ -204,6 +216,7 @@ export interface RootRouteChildren {
   ContactosRoute: typeof ContactosRoute
   EventosRoute: typeof EventosRoute
   GaleriaRoute: typeof GaleriaRoute
+  GestaoRclubRoute: typeof GestaoRclubRoute
   McpRoute: typeof McpRoute
   MenuRoute: typeof MenuRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
@@ -250,6 +263,13 @@ declare module '@tanstack/react-router' {
       path: '/galeria'
       fullPath: '/galeria'
       preLoaderRoute: typeof GaleriaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gestao-rclub': {
+      id: '/gestao-rclub'
+      path: '/gestao-rclub'
+      fullPath: '/gestao-rclub'
+      preLoaderRoute: typeof GestaoRclubRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mcp': {
@@ -324,6 +344,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactosRoute: ContactosRoute,
   EventosRoute: EventosRoute,
   GaleriaRoute: GaleriaRoute,
+  GestaoRclubRoute: GestaoRclubRoute,
   McpRoute: McpRoute,
   MenuRoute: MenuRoute,
   PrivacidadeRoute: PrivacidadeRoute,
