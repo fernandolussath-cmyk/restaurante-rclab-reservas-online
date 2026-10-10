@@ -10,6 +10,7 @@ import { useCart } from "@/lib/cart-store";
 import { toast } from "sonner";
 import { Toaster } from "@/components/ui/sonner";
 import dish from "@/assets/dish.jpg";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/menu")({
   head: () => ({
@@ -38,44 +39,46 @@ function MenuPage() {
     cat === "Todos" ? data : data.filter((i) => norm(i.category) === norm(cat));
 
   return (
-    <div>
+    <div className="menu-page">
       <Toaster position="bottom-center" />
-      <section className="bg-primary py-16 text-on-ink">
+      <section className="bg-background py-8 text-foreground">
         <div className="mx-auto max-w-6xl px-4 text-center">
           <p className="text-xs uppercase tracking-[0.3em] text-gold">O nosso menu</p>
           <h1 className="mt-3 font-display text-4xl md:text-6xl">Sabores do Reencontro</h1>
-          <p className="mx-auto mt-4 max-w-xl text-on-ink/70">Todos os pratos são preparados na hora com ingredientes selecionados.</p>
+          <p className="mx-auto mt-4 max-w-xl text-muted-foreground">Todos os pratos são preparados na hora com ingredientes selecionados.</p>
         </div>
       </section>
 
-      <section className="py-14">
+      <section className="pb-14 pt-2">
         <div className="mx-auto max-w-6xl px-4">
-          <div className="flex flex-wrap justify-center gap-2">
+          <div className="menu-category-strip flex gap-1 overflow-x-auto pb-3 sm:justify-center">
             {cats.map((c) => (
-              <button
+              <Button
                 key={c}
                 onClick={() => setCat(c)}
-                className={`rounded-full px-4 py-2 text-sm font-medium transition ${
+                variant="ghost"
+                aria-pressed={cat === c}
+                className={`h-10 shrink-0 rounded-none px-4 text-xs font-normal uppercase transition ${
                   cat === c
-                    ? "bg-primary text-on-ink"
-                    : "border border-border bg-card text-foreground hover:border-gold"
+                    ? "bg-gold text-gold-foreground hover:bg-gold"
+                    : "text-foreground hover:bg-gold/20"
                 }`}
               >
                 {c}
-              </button>
+              </Button>
             ))}
           </div>
 
-          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {items.map((it, i) => (
               <motion.article
                 key={it.id}
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.35, delay: (i % 6) * 0.05 }}
-                className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition hover:shadow-xl"
+                className="group flex flex-col bg-card p-2"
               >
-                <div className="relative h-48 overflow-hidden bg-primary/5">
+                <div className="relative aspect-square overflow-hidden bg-muted">
                   <img
                     src={it.image || dish}
                     alt={it.name}
@@ -87,25 +90,24 @@ function MenuPage() {
                       Esgotado
                     </div>
                   )}
-                  <div className="absolute top-3 left-3 rounded-full bg-on-ink/90 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-primary">
-                    {it.category}
-                  </div>
                 </div>
-                <div className="flex flex-1 flex-col p-5">
+                <div className="flex flex-1 flex-col px-2 pb-2 pt-3 text-center">
+                  <p className="mb-1 text-[10px] uppercase text-muted-foreground">{it.category}</p>
                   <h3 className="font-display text-lg">{it.name}</h3>
-                  {it.description && <p className="mt-1 flex-1 text-sm text-muted-foreground">{it.description}</p>}
-                  <div className="mt-4 flex items-center justify-between">
-                    <span className="font-display text-xl text-primary">{formatKz(it.price)}</span>
-                    <button
+                  {it.description && <p className="menu-item-description mt-2 flex-1 text-sm text-muted-foreground">{it.description}</p>}
+                  <div className="menu-price mt-4 flex flex-col items-center gap-3 pt-3">
+                    <span className="font-display text-xl text-foreground">{formatKz(it.price)}</span>
+                    <Button
+                      size="sm"
                       disabled={!it.available}
                       onClick={() => {
                         add({ id: it.id, name: it.name, price: it.price, image: it.image });
                         toast.success(`${it.name} adicionado ao carrinho`);
                       }}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-on-ink transition hover:bg-gold hover:text-gold-foreground disabled:opacity-40"
+                      className="w-full rounded-none bg-gold text-gold-foreground shadow-none hover:bg-primary hover:text-primary-foreground"
                     >
                       <Plus className="h-3.5 w-3.5" /> Adicionar
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </motion.article>

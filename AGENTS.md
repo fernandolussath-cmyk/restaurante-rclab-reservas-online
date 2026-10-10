@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Keep public presentation tokens and shared layout styling in `src/styles.css` and scope cross-page rules to `.site-shell`; this lets visual redesigns preserve page content and business flows.

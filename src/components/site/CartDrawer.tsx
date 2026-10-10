@@ -17,9 +17,11 @@ export function CartDrawer() {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <button
+        <Button
+          size="icon"
+          variant="ghost"
           aria-label="Abrir carrinho"
-          className="relative rounded-full border border-on-ink/20 p-2 text-on-ink transition hover:border-gold hover:text-gold"
+          className="relative text-on-ink hover:bg-on-ink/10 hover:text-gold"
         >
           <ShoppingBag className="h-5 w-5" />
           {count > 0 && (
@@ -27,7 +29,7 @@ export function CartDrawer() {
               {count}
             </span>
           )}
-        </button>
+        </Button>
       </SheetTrigger>
       <SheetContent className="flex w-full flex-col sm:max-w-md">
         <SheetHeader>
@@ -60,13 +62,15 @@ export function CartDrawer() {
                       <Plus className="h-3 w-3" />
                     </Button>
                   </div>
-                  <button
+                  <Button
+                    size="icon"
+                    variant="ghost"
                     aria-label="Remover"
                     onClick={() => remove(it.id)}
                     className="text-muted-foreground transition hover:text-destructive"
                   >
                     <X className="h-4 w-4" />
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>
