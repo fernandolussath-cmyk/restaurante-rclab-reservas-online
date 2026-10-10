@@ -13,7 +13,15 @@ import type { Announcement, EventItem, MenuItem, RecreationItem } from "@/lib/sh
 import { Toaster } from "@/components/ui/sonner";
 
 export const Route = createFileRoute("/gestao-rclub")({
-  head: () => ({ meta: [{ title: "Gestão — R Club Reencontro" }, { name: "robots", content: "noindex,nofollow,noarchive" }] }),
+  head: () => ({ meta: [
+    { title: "Gestão — R Club Reencontro" },
+    { name: "description", content: "Área de gestão do menu, eventos, anúncios e recreação do R Club Reencontro." },
+    { property: "og:title", content: "Gestão — R Club Reencontro" },
+    { property: "og:description", content: "Área de gestão do R Club Reencontro." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex,nofollow,noarchive" },
+  ] }),
   component: AdminPage,
 });
 
