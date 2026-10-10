@@ -362,7 +362,7 @@ export function Header() {
 
           <button
             type="button"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#22c55e] text-white shadow-md shadow-emerald-500/25 ring-4 ring-emerald-400/10 transition hover:scale-105 hover:bg-[#16a34a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 lg:hidden sm:h-10 sm:w-10"
+            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-gold/55 bg-gold/10 px-3 text-gold shadow-sm transition hover:border-gold hover:bg-gold hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold lg:hidden sm:h-10 sm:gap-2 sm:px-3.5"
             onClick={() => {
               setAnnouncementsOpen(false);
               setOpen((value) => !value);
@@ -371,7 +371,8 @@ export function Header() {
             aria-expanded={open}
             aria-controls="mobile-navigation"
           >
-            {open ? <X className="h-4 w-4 sm:h-5 sm:w-5" /> : <MenuIcon className="h-4 w-4 sm:h-5 sm:w-5" />}
+            {open ? <X className="h-4 w-4 sm:h-4 sm:w-4" /> : <MenuIcon className="h-4 w-4 sm:h-4 sm:w-4" />}
+            <span className="font-sans text-[10px] font-bold tracking-[0.18em] sm:text-xs">{open ? "FECHAR" : "MENU"}</span>
           </button>
         </div>
       </div>
