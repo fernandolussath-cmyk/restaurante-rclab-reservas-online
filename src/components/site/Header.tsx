@@ -177,9 +177,6 @@ export function Header() {
                           <ChevronLeft className="h-4 w-4" />
                           Anterior
                         </button>
-                        <span className="text-xs tabular-nums text-muted-foreground" aria-hidden="true">
-                          {safeAnnouncementIndex + 1}/{announcements.length}
-                        </span>
                         <button
                           type="button"
                           onClick={() => moveAnnouncement(1)}
