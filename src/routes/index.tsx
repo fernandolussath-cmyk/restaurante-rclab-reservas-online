@@ -2,14 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import {
-  UtensilsCrossed,
-  ShoppingBag,
-  Baby,
-  Trees,
-  Train,
-  Music2,
-  PartyPopper,
-  Heart,
   ArrowRight,
   MapPin,
   Phone,
@@ -46,17 +38,6 @@ export const Route = createFileRoute("/")({
   ]),
   component: Home,
 });
-
-const FEATURES = [
-  { icon: UtensilsCrossed, title: "Restaurante", text: "Cozinha tradicional e internacional." },
-  { icon: ShoppingBag, title: "Take Away", text: "Encomende e leve para casa." },
-  { icon: Baby, title: "Espaço Infantil", text: "Parque, insufláveis e comboio." },
-  { icon: Trees, title: "Jardim", text: "Ambiente ao ar livre entre verdes." },
-  { icon: Train, title: "Comboio", text: "Diversão garantida para os miúdos." },
-  { icon: Music2, title: "Música ao Vivo", text: "Todas as sextas e sábados." },
-  { icon: PartyPopper, title: "Eventos", text: "Aniversários, festas e convívios." },
-  { icon: Heart, title: "Ambiente Familiar", text: "Um espaço acolhedor para todos." },
-];
 
 export default function Home() {
   const { data: menu } = useSuspenseQuery(menuQueryOptions);
@@ -119,31 +100,6 @@ export default function Home() {
               Falar no WhatsApp
             </a>
           </motion.div>
-        </div>
-      </section>
-
-      {/* SOBRE */}
-      <section className="bg-background py-20">
-        <div className="mx-auto max-w-6xl px-4">
-          <SectionHead eyebrow="Sobre nós" title="Um espaço completo para toda a família" />
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {FEATURES.map((f, i) => (
-              <motion.div
-                key={f.title}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: i * 0.05 }}
-                className="group rounded-2xl border border-border bg-card p-6 transition hover:border-gold hover:shadow-xl"
-              >
-                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/5 text-primary transition group-hover:bg-primary group-hover:text-gold">
-                  <f.icon className="h-6 w-6" />
-                </div>
-                <h3 className="font-display text-lg font-semibold">{f.title}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">{f.text}</p>
-              </motion.div>
-            ))}
-          </div>
         </div>
       </section>
 
