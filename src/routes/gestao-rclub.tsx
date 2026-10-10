@@ -129,7 +129,7 @@ function AdminPage() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <Toaster position="top-center" richColors />
-      <header className="sticky top-0 z-30 border-b bg-white/95 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4">
           <div><p className="text-xs uppercase tracking-[0.25em] text-emerald-700">R Club Reencontro</p><h1 className="font-display text-2xl">Painel de Gestão</h1></div>
           <div className="flex flex-wrap items-center gap-2">
@@ -143,7 +143,7 @@ function AdminPage() {
         <div className="mb-6 grid gap-2 rounded-2xl bg-emerald-950 p-2 sm:grid-cols-4">
           {tabs.map(([id,label,Icon]) => (
             <button key={id} type="button" onClick={() => setTab(id)} aria-pressed={tab === id}
-              className={`flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-medium transition ${tab === id ? "bg-white text-emerald-950" : "text-white/75 hover:bg-white/10 hover:text-white"}`}>
+              className={`flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-medium transition ${tab === id ? "bg-[#efe7d8] text-emerald-950" : "text-white/75 hover:bg-white/10 hover:text-white"}`}>
               <Icon size={17}/>{label}
             </button>
           ))}
@@ -189,7 +189,7 @@ function Field({label,value,onChange,type="text",placeholder}:{
 }) {
   return <label className="block text-xs font-medium text-slate-600">{label}
     <input type={type} value={value} placeholder={placeholder} onChange={e=>onChange(e.target.value)}
-      className="mt-1 w-full rounded-lg border bg-white px-3 py-2 text-sm outline-none focus:border-emerald-700"/>
+      className="mt-1 w-full rounded-lg border bg-card px-3 py-2 text-sm outline-none focus:border-emerald-700"/>
   </label>;
 }
 
@@ -201,7 +201,7 @@ function Shell({title,add,children}:{title:string;add:()=>void;children:ReactNod
 
 function MenuEditor({rows,setRows,token}:{rows:MenuItem[];setRows:Dispatch<SetStateAction<MenuItem[]>>;token:string}) {
   return <Shell title="Menu" add={()=>setRows(r=>[...r,{id:crypto.randomUUID(),name:"",description:"",category:"Pratos Principais",price:0,image:"",available:true}])}>
-    {rows.map((r,i)=><div key={r.id} className="grid gap-4 rounded-2xl border bg-white p-4 md:grid-cols-6">
+    {rows.map((r,i)=><div key={r.id} className="grid gap-4 rounded-2xl border bg-card p-4 md:grid-cols-6">
       <div className="grid gap-3 md:col-span-5 md:grid-cols-4">
         <Field label="Nome" value={r.name} onChange={v=>setRows(x=>x.map((a,j)=>j===i?{...a,name:v}:a))}/>
         <Field label="Descrição" value={r.description} onChange={v=>setRows(x=>x.map((a,j)=>j===i?{...a,description:v}:a))}/>
@@ -219,7 +219,7 @@ function MenuEditor({rows,setRows,token}:{rows:MenuItem[];setRows:Dispatch<SetSt
 
 function EventEditor({rows,setRows,token}:{rows:EventItem[];setRows:Dispatch<SetStateAction<EventItem[]>>;token:string}) {
   return <Shell title="Eventos" add={()=>setRows(r=>[...r,{id:crypto.randomUUID(),title:"",description:"",image:"",date:"",time:""}])}>
-    {rows.map((r,i)=><div key={r.id} className="grid gap-4 rounded-2xl border bg-white p-4 md:grid-cols-6">
+    {rows.map((r,i)=><div key={r.id} className="grid gap-4 rounded-2xl border bg-card p-4 md:grid-cols-6">
       <div className="grid gap-3 md:col-span-5 md:grid-cols-4">
         <Field label="Título" value={r.title} onChange={v=>setRows(x=>x.map((a,j)=>j===i?{...a,title:v}:a))}/>
         <Field label="Descrição" value={r.description} onChange={v=>setRows(x=>x.map((a,j)=>j===i?{...a,description:v}:a))}/>
@@ -234,7 +234,7 @@ function EventEditor({rows,setRows,token}:{rows:EventItem[];setRows:Dispatch<Set
 
 function AnnouncementEditor({rows,setRows}:{rows:Announcement[];setRows:Dispatch<SetStateAction<Announcement[]>>}) {
   return <Shell title="Anúncios" add={()=>setRows(r=>[...r,{text:"",icon:"✨",active:true}])}>
-    {rows.map((r,i)=><div key={i} className="grid gap-3 rounded-2xl border bg-white p-4 md:grid-cols-[1fr_100px_130px_50px]">
+    {rows.map((r,i)=><div key={i} className="grid gap-3 rounded-2xl border bg-card p-4 md:grid-cols-[1fr_100px_130px_50px]">
       <Field label="Texto" value={r.text} onChange={v=>setRows(x=>x.map((a,j)=>j===i?{...a,text:v}:a))}/>
       <Field label="Ícone" value={r.icon} onChange={v=>setRows(x=>x.map((a,j)=>j===i?{...a,icon:v}:a))}/>
       <label className="flex items-end gap-2 pb-2 text-sm"><input type="checkbox" checked={r.active} onChange={e=>setRows(x=>x.map((a,j)=>j===i?{...a,active:e.target.checked}:a))}/> Ativo</label>
@@ -245,7 +245,7 @@ function AnnouncementEditor({rows,setRows}:{rows:Announcement[];setRows:Dispatch
 
 function RecreationEditor({rows,setRows,token}:{rows:RecreationItem[];setRows:Dispatch<SetStateAction<RecreationItem[]>>;token:string}) {
   return <Shell title="Recreação" add={()=>setRows(r=>[...r,{id:crypto.randomUUID(),name:"",description:"",category:"Outros",price:0,image:"",available:true}])}>
-    {rows.map((r,i)=><div key={r.id} className="grid gap-4 rounded-2xl border bg-white p-4 md:grid-cols-6">
+    {rows.map((r,i)=><div key={r.id} className="grid gap-4 rounded-2xl border bg-card p-4 md:grid-cols-6">
       <div className="grid gap-3 md:col-span-5 md:grid-cols-4">
         <Field label="Nome" value={r.name} onChange={v=>setRows(x=>x.map((a,j)=>j===i?{...a,name:v}:a))}/>
         <Field label="Descrição" value={r.description} onChange={v=>setRows(x=>x.map((a,j)=>j===i?{...a,description:v}:a))}/>
@@ -306,7 +306,7 @@ function ImageUploader({token,value,onChange}:{token:string;value:string;onChang
     </button>
     {value ? <div className="relative overflow-hidden rounded-lg border bg-slate-100">
       <img src={value} alt="Pré-visualização" className="h-28 w-full object-cover"/>
-      <button type="button" onClick={()=>onChange("")} className="absolute right-1 top-1 rounded-full bg-white/90 p-1 text-red-600 shadow" title="Remover foto"><X size={14}/></button>
+      <button type="button" onClick={()=>onChange("")} className="absolute right-1 top-1 rounded-full bg-card/95 p-1 text-red-600 shadow" title="Remover foto"><X size={14}/></button>
     </div> : <div className="flex h-28 items-center justify-center rounded-lg border border-dashed text-xs text-slate-400">Sem foto</div>}
   </div>;
 }
