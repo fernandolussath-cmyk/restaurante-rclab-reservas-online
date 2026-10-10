@@ -18,7 +18,6 @@ import "@fontsource/inter/400.css";
 import "@fontsource/inter/500.css";
 import "@fontsource/inter/600.css";
 import "@fontsource/inter/700.css";
-import { AnnouncementBar } from "../components/site/AnnouncementBar";
 import { Header } from "../components/site/Header";
 import { Footer } from "../components/site/Footer";
 import { WhatsAppFab } from "../components/site/WhatsAppFab";
@@ -103,7 +102,6 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <div className="site-shell flex min-h-screen flex-col">
-        <AnnouncementBar />
         <Header />
         <main className="flex-1"><Outlet /></main>
         <Footer />
