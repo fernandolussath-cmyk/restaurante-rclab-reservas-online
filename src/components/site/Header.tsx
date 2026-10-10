@@ -37,7 +37,7 @@ export function Header() {
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:py-4">
         <Link to="/" className="flex items-center text-primary-foreground">
-          <RClubLogo className="h-16 w-16 rounded-full bg-black/70 p-1 ring-1 ring-gold/40 sm:h-[72px] sm:w-[72px]" />
+          <RClubLogo className="h-16 w-16 rounded-full bg-ink/70 p-1 ring-1 ring-gold/40 sm:h-[72px] sm:w-[72px]" />
         </Link>
 
         <nav className="hidden items-center gap-6 lg:flex">
@@ -45,7 +45,7 @@ export function Header() {
             <Link
               key={n.to}
               to={n.to}
-              className="text-sm font-medium text-white/90 transition hover:text-gold"
+              className="text-sm font-medium text-on-ink/90 transition hover:text-gold"
               activeProps={{ className: "text-gold" }}
               activeOptions={{ exact: n.to === "/" }}
             >
@@ -66,13 +66,13 @@ export function Header() {
             target="_blank"
             rel="noreferrer"
             aria-label="WhatsApp"
-            className="rounded-full border border-white/20 p-2 text-white transition hover:border-gold hover:text-gold"
+            className="rounded-full border border-on-ink/20 p-2 text-on-ink transition hover:border-gold hover:text-gold"
           >
             <MessageCircle className="h-5 w-5" />
           </a>
           <CartDrawer />
           <button
-            className="rounded-full border border-white/20 p-2 text-white transition hover:border-gold hover:text-gold lg:hidden"
+            className="rounded-full border border-on-ink/20 p-2 text-on-ink transition hover:border-gold hover:text-gold lg:hidden"
             onClick={() => setOpen((v) => !v)}
             aria-label="Menu"
           >
@@ -81,15 +81,15 @@ export function Header() {
         </div>
       </div>
       {open && (
-        <div className="border-t border-white/10 bg-primary lg:hidden">
+        <div className="border-t border-on-ink/10 bg-primary lg:hidden">
           <nav className="mx-auto grid max-w-7xl gap-1 px-4 py-3">
             {NAV.map((n) => (
               <Link
                 key={n.to}
                 to={n.to}
                 onClick={() => setOpen(false)}
-                className="rounded-md px-3 py-2 text-sm text-white/90 transition hover:bg-white/10 hover:text-gold"
-                activeProps={{ className: "text-gold bg-white/10" }}
+                className="rounded-md px-3 py-2 text-sm text-on-ink/90 transition hover:bg-on-ink/10 hover:text-gold"
+                activeProps={{ className: "text-gold bg-on-ink/10" }}
                 activeOptions={{ exact: n.to === "/" }}
               >
                 {n.label}

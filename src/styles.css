@@ -5,8 +5,8 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --font-display: "Playfair Display", ui-serif, Georgia, serif;
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: Georgia, "Times New Roman", serif;
+  --font-sans: Arial, Helvetica, ui-sans-serif, sans-serif;
 }
 
 /*
@@ -31,6 +31,10 @@
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
+  --color-ink: var(--ink);
+  --color-on-ink: var(--on-ink);
+  --color-overlay: var(--overlay);
+  --color-footer-base: var(--footer-base);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -69,29 +73,33 @@
 }
 
 :root {
-  --radius: 0.625rem;
-  /* R Club Reencontro — verde escuro / dourado / preto / branco */
-  --background: oklch(0.985 0.005 90);
-  --foreground: oklch(0.18 0.02 160);
+  --radius: 0.125rem;
+  /* Classic restaurant palette inspired by the requested reference. */
+  --ink: oklch(0.12 0 0);
+  --on-ink: oklch(1 0 0);
+  --overlay: oklch(0.12 0 0 / 52%);
+  --footer-base: oklch(0.08 0 0);
+  --background: oklch(0.865 0.012 80);
+  --foreground: oklch(0.19 0 0);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.18 0.02 160);
+  --card-foreground: oklch(0.19 0 0);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.18 0.02 160);
-  --primary: oklch(0.32 0.07 160);
-  --primary-foreground: oklch(0.985 0.005 90);
-  --secondary: oklch(0.95 0.015 90);
-  --secondary-foreground: oklch(0.18 0.02 160);
-  --muted: oklch(0.94 0.01 90);
-  --muted-foreground: oklch(0.45 0.02 160);
-  --accent: oklch(0.75 0.13 82);
-  --accent-foreground: oklch(0.18 0.02 160);
-  --gold: oklch(0.75 0.13 82);
-  --gold-foreground: oklch(0.18 0.02 160);
+  --popover-foreground: oklch(0.19 0 0);
+  --primary: oklch(0.12 0 0);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.82 0.012 80);
+  --secondary-foreground: oklch(0.19 0 0);
+  --muted: oklch(0.9 0.008 80);
+  --muted-foreground: oklch(0.43 0 0);
+  --accent: oklch(0.73 0.09 80);
+  --accent-foreground: oklch(0.19 0 0);
+  --gold: oklch(0.73 0.09 80);
+  --gold-foreground: oklch(0.16 0 0);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.88 0.015 90);
-  --input: oklch(0.9 0.015 90);
-  --ring: oklch(0.75 0.13 82);
+  --border: oklch(0.74 0.008 80);
+  --input: oklch(0.74 0.008 80);
+  --ring: oklch(0.73 0.09 80);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -165,4 +173,36 @@ a[href*="lovable.dev"][target="_blank"] {
   visibility: hidden !important;
   opacity: 0 !important;
   pointer-events: none !important;
+}
+
+/* Shared public presentation; content and ordering remain owned by each page. */
+.site-shell { letter-spacing: 0; }
+.site-shell :is(h1, h2, h3, h4) { font-weight: 400; letter-spacing: 0; }
+.site-shell main > div > section:not(.home-cover):first-of-type { padding-top: 2.5rem; padding-bottom: 2rem; }
+.site-shell main > div > section:not(.home-cover):first-of-type.bg-primary { background: var(--background); color: var(--foreground); }
+.site-shell main > div > section:not(.home-cover):first-of-type :is(.text-white\/70,.text-white\/80) { color: var(--muted-foreground); }
+.site-shell main > div > section:not(.home-cover):first-of-type h1 { font-size: 2.5rem; }
+.site-shell main > div > section:not(.home-cover):first-of-type h1::after { content: ""; display: block; width: 15rem; max-width: 80%; height: 1px; background: var(--border); margin: 1rem auto 0; }
+.site-shell main :is(.rounded-2xl,.rounded-xl) { border-radius: 2px; }
+.site-shell main :is(a,button).rounded-full { border-radius: 2px; }
+.site-shell main :is(.shadow-sm,.shadow-xl,.shadow-lg) { box-shadow: none; }
+.site-shell main section { scroll-margin-top: 6rem; }
+.site-shell main section > :is(.max-w-6xl,.max-w-7xl) { max-width: 68rem; }
+.site-shell main article { border-color: transparent; }
+.site-shell main article h3 { font-size: 1.15rem; }
+.site-shell .home-cover { height: min(680px, calc(100svh - 150px)); min-height: 510px; }
+.site-shell .home-cover h1 { font-size: 3.5rem; max-width: 52rem; }
+.site-shell .home-cover > div:last-child { align-items: center; text-align: center; }
+.site-shell .home-cover > div:last-child > div { justify-content: center; }
+.menu-category-strip { scrollbar-width: thin; scrollbar-color: var(--gold) transparent; }
+.menu-item-description { font-family: var(--font-display); font-style: italic; line-height: 1.2; }
+.menu-price { border-top: 1px solid var(--border); }
+@media (max-width: 640px) {
+  .site-shell .home-cover { min-height: 540px; height: calc(100svh - 135px); max-height: 660px; }
+  .site-shell .home-cover h1 { font-size: 2.25rem; }
+  .site-shell main > div > section:not(.home-cover):first-of-type h1 { font-size: 2rem; }
+  .site-shell main section.py-20 { padding-block: 3rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-shell *, .site-shell *::before, .site-shell *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }

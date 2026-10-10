@@ -46,12 +46,12 @@ function RecreacaoPage() {
   return (
     <div>
       <Toaster position="bottom-center" />
-      <section className="relative overflow-hidden bg-primary py-20 text-white">
+      <section className="relative overflow-hidden bg-primary py-20 text-on-ink">
         <img src={inflatable} alt="Insuflável colorido no espaço de recreação infantil" className="absolute inset-0 h-full w-full object-cover opacity-20" />
         <div className="relative mx-auto max-w-4xl px-4 text-center">
           <p className="text-xs uppercase tracking-[0.3em] text-gold">Diversão em família</p>
           <h1 className="mt-3 font-display text-4xl md:text-6xl">Espaço de Recreação</h1>
-          <p className="mx-auto mt-4 max-w-xl text-white/80">
+          <p className="mx-auto mt-4 max-w-xl text-on-ink/80">
             Comboios, carros elétricos, motas e insufláveis à sua espera. Reserve o brinquedo preferido dos seus filhos.
           </p>
         </div>
@@ -104,7 +104,7 @@ function RecreacaoPage() {
                           add({ id: r.id, name: r.name, price: r.price, image: r.image });
                           toast.success(`${r.name} adicionado ao carrinho`);
                         }}
-                        className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-primary px-5 py-2 text-sm font-semibold text-white transition hover:bg-gold hover:text-gold-foreground"
+                        className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-primary px-5 py-2 text-sm font-semibold text-on-ink transition hover:bg-gold hover:text-gold-foreground"
                       >
                         <Plus className="h-4 w-4" /> Adicionar ao carrinho
                       </button>
@@ -127,7 +127,7 @@ function RecreacaoPage() {
         <div className="mx-auto max-w-3xl px-4 text-center">
           <h2 className="font-display text-3xl">Vai organizar uma festa?</h2>
           <p className="mt-3 text-muted-foreground">Combine brinquedos, insufláveis e o comboio com um pacote de aniversário à medida.</p>
-          <Link to="/reservas" className="mt-6 inline-block rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white transition hover:bg-gold hover:text-gold-foreground">
+          <Link to="/reservas" className="mt-6 inline-block rounded-full bg-primary px-6 py-3 text-sm font-semibold text-on-ink transition hover:bg-gold hover:text-gold-foreground">
             Pedir Pacote de Festa
           </Link>
         </div>

@@ -72,13 +72,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:title", content: "R Club Reencontro — Restaurante & Espaço de Lazer no Cuito" },
       { property: "og:description", content: "Restaurante, take-away, parque infantil, música ao vivo e eventos no Cuito, Bié. Reserve a sua mesa." },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "https://restaurante-rclab-reservas-online.lovable.app/images/logo-rclub.jpg" },
-      { property: "og:image:alt", content: "Logotipo R Club Reencontro" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:title", content: "R Club Reencontro — Restaurante & Espaço de Lazer no Cuito" },
       { name: "twitter:description", content: "Restaurante, take-away, parque infantil, música ao vivo e eventos no Cuito, Bié. Reserve a sua mesa." },
-      { name: "twitter:image", content: "https://restaurante-rclab-reservas-online.lovable.app/images/logo-rclub.jpg" },
-      { name: "twitter:image:alt", content: "Logotipo R Club Reencontro" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -106,7 +102,7 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   return (
     <QueryClientProvider client={queryClient}>
-      <div className="flex min-h-screen flex-col">
+      <div className="site-shell flex min-h-screen flex-col">
         <AnnouncementBar />
         <Header />
         <main className="flex-1"><Outlet /></main>

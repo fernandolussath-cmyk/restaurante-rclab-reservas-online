@@ -19,7 +19,7 @@ export function CartDrawer() {
       <SheetTrigger asChild>
         <button
           aria-label="Abrir carrinho"
-          className="relative rounded-full border border-white/20 p-2 text-white transition hover:border-gold hover:text-gold"
+          className="relative rounded-full border border-on-ink/20 p-2 text-on-ink transition hover:border-gold hover:text-gold"
         >
           <ShoppingBag className="h-5 w-5" />
           {count > 0 && (
