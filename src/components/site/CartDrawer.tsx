@@ -4,7 +4,7 @@ import { ShoppingBag, Minus, Plus, X } from "lucide-react";
 import { useCart } from "@/lib/cart-store";
 import { formatKz } from "@/lib/whatsapp";
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export function CartDrawer() {
   const items = useCart((s) => s.items);
@@ -13,21 +13,25 @@ export function CartDrawer() {
   const setQty = useCart((s) => s.setQty);
   const remove = useCart((s) => s.remove);
   const [open, setOpen] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
+  useEffect(() => setHydrated(true), []);
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <button
+        <Button
+          size="icon"
+          variant="ghost"
           aria-label="Abrir carrinho"
-          className="relative rounded-full border border-white/20 p-2 text-white transition hover:border-gold hover:text-gold"
+          className="relative text-on-ink hover:bg-on-ink/10 hover:text-gold"
         >
           <ShoppingBag className="h-5 w-5" />
-          {count > 0 && (
+          {hydrated && count > 0 && (
             <span className="absolute -top-1 -right-1 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-gold px-1 text-[10px] font-bold text-gold-foreground">
               {count}
             </span>
           )}
-        </button>
+        </Button>
       </SheetTrigger>
       <SheetContent className="flex w-full flex-col sm:max-w-md">
         <SheetHeader>
@@ -60,13 +64,15 @@ export function CartDrawer() {
                       <Plus className="h-3 w-3" />
                     </Button>
                   </div>
-                  <button
+                  <Button
+                    size="icon"
+                    variant="ghost"
                     aria-label="Remover"
                     onClick={() => remove(it.id)}
                     className="text-muted-foreground transition hover:text-destructive"
                   >
                     <X className="h-4 w-4" />
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>

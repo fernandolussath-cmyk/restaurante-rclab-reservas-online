@@ -5,6 +5,7 @@ import { CartDrawer } from "./CartDrawer";
 import { waLink } from "@/lib/whatsapp";
 import { cn } from "@/lib/utils";
 import { RClubLogo } from "./RClubLogo";
+import { Button } from "@/components/ui/button";
 
 const NAV = [
   { to: "/", label: "Início" },
@@ -32,21 +33,22 @@ export function Header() {
     <header
       className={cn(
         "sticky top-0 z-40 transition-all duration-300",
-        scrolled ? "bg-primary/95 backdrop-blur shadow-lg" : "bg-primary",
+        scrolled ? "bg-ink/95 backdrop-blur" : "bg-ink",
       )}
     >
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:py-4">
-        <Link to="/" className="flex items-center text-primary-foreground">
-          <RClubLogo className="h-16 w-16 rounded-full bg-black/70 p-1 ring-1 ring-gold/40 sm:h-[72px] sm:w-[72px]" />
+      <div className="mx-auto flex max-w-[1100px] flex-wrap items-center justify-between gap-x-5 px-4 py-3">
+        <Link to="/" className="flex min-w-0 items-center gap-3 text-on-ink">
+          <RClubLogo className="h-14 w-14 shrink-0 object-contain" />
+          <span className="font-display text-lg sm:text-xl">R Club Reencontro</span>
         </Link>
 
-        <nav className="hidden items-center gap-6 lg:flex">
+        <nav className="order-3 mt-3 hidden w-full items-center justify-center gap-6 border-t border-on-ink/15 pt-3 lg:flex">
           {NAV.map((n) => (
             <Link
               key={n.to}
               to={n.to}
-              className="text-sm font-medium text-white/90 transition hover:text-gold"
-              activeProps={{ className: "text-gold" }}
+              className="border-b border-transparent pb-1 text-xs font-normal uppercase text-on-ink/90 transition hover:text-gold"
+              activeProps={{ className: "text-gold border-gold" }}
               activeOptions={{ exact: n.to === "/" }}
             >
               {n.label}
@@ -55,41 +57,42 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Link
-            to="/reservas"
-            className="hidden rounded-full bg-gold px-4 py-2 text-xs font-semibold text-gold-foreground transition hover:brightness-110 md:inline-block"
-          >
-            Reservar Mesa
-          </Link>
+          <Button asChild size="sm" className="hidden rounded-none bg-gold text-gold-foreground hover:bg-gold/90 md:inline-flex">
+            <Link to="/reservas">Reservar Mesa</Link>
+          </Button>
+          <Button asChild size="icon" variant="ghost" className="text-on-ink hover:bg-on-ink/10 hover:text-gold">
           <a
             href={waLink("Olá! Gostaria de mais informações sobre o R Club Reencontro.")}
             target="_blank"
             rel="noreferrer"
             aria-label="WhatsApp"
-            className="rounded-full border border-white/20 p-2 text-white transition hover:border-gold hover:text-gold"
           >
             <MessageCircle className="h-5 w-5" />
           </a>
+          </Button>
           <CartDrawer />
-          <button
-            className="rounded-full border border-white/20 p-2 text-white transition hover:border-gold hover:text-gold lg:hidden"
+          <Button
+            variant="ghost"
+            size="icon"
+            className="text-on-ink hover:bg-on-ink/10 hover:text-gold lg:hidden"
             onClick={() => setOpen((v) => !v)}
             aria-label="Menu"
+            aria-expanded={open}
           >
             {open ? <X className="h-5 w-5" /> : <MenuIcon className="h-5 w-5" />}
-          </button>
+          </Button>
         </div>
       </div>
       {open && (
-        <div className="border-t border-white/10 bg-primary lg:hidden">
+        <div className="border-t border-on-ink/10 bg-primary lg:hidden">
           <nav className="mx-auto grid max-w-7xl gap-1 px-4 py-3">
             {NAV.map((n) => (
               <Link
                 key={n.to}
                 to={n.to}
                 onClick={() => setOpen(false)}
-                className="rounded-md px-3 py-2 text-sm text-white/90 transition hover:bg-white/10 hover:text-gold"
-                activeProps={{ className: "text-gold bg-white/10" }}
+                className="rounded-md px-3 py-2 text-sm text-on-ink/90 transition hover:bg-on-ink/10 hover:text-gold"
+                activeProps={{ className: "text-gold bg-on-ink/10" }}
                 activeOptions={{ exact: n.to === "/" }}
               >
                 {n.label}
@@ -98,7 +101,7 @@ export function Header() {
             <Link
               to="/reservas"
               onClick={() => setOpen(false)}
-              className="mt-2 rounded-full bg-gold px-4 py-2 text-center text-sm font-semibold text-gold-foreground"
+              className="mt-2 bg-gold px-4 py-2 text-center text-sm font-semibold text-gold-foreground"
             >
               Reservar Mesa
             </Link>

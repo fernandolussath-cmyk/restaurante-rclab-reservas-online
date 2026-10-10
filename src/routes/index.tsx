@@ -67,15 +67,15 @@ export default function Home() {
   return (
     <div>
       {/* HERO */}
-      <section className="relative h-[92vh] min-h-[620px] w-full overflow-hidden">
+      <section className="home-cover relative w-full overflow-hidden">
         <img src={hero} alt="R Club Reencontro" className="absolute inset-0 h-full w-full object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/95 via-primary/70 to-black/80" />
-        <div className="relative mx-auto flex h-full max-w-6xl flex-col items-start justify-center px-4 text-white">
+        <div className="absolute inset-0 bg-overlay" />
+        <div className="relative mx-auto flex h-full max-w-6xl flex-col items-start justify-center px-4 text-on-ink">
           <motion.span
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7 }}
-            className="mb-4 inline-flex items-center gap-2 rounded-full border border-gold/40 bg-white/5 px-4 py-1.5 text-xs uppercase tracking-[0.25em] text-gold backdrop-blur"
+            className="mb-4 inline-flex items-center gap-2 rounded-full border border-gold/40 bg-on-ink/5 px-4 py-1.5 text-xs uppercase tracking-[0.25em] text-gold backdrop-blur"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-gold" /> Cuito · Bié · Angola
           </motion.span>
@@ -91,7 +91,7 @@ export default function Home() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.25 }}
-            className="mt-6 max-w-xl text-base text-white/80 sm:text-lg"
+            className="mt-6 max-w-xl text-base text-on-ink/80 sm:text-lg"
           >
             Boa gastronomia, lazer, diversão e conforto para toda a família.
           </motion.p>
@@ -104,17 +104,17 @@ export default function Home() {
             <Link to="/menu" className="rounded-full bg-gold px-6 py-3 text-sm font-semibold text-gold-foreground shadow-lg transition hover:brightness-110">
               Ver Menu
             </Link>
-            <Link to="/reservas" className="rounded-full border border-white/30 bg-white/5 px-6 py-3 text-sm font-semibold backdrop-blur transition hover:border-gold hover:text-gold">
+            <Link to="/reservas" className="rounded-full border border-on-ink/30 bg-on-ink/5 px-6 py-3 text-sm font-semibold backdrop-blur transition hover:border-gold hover:text-gold">
               Reservar Mesa
             </Link>
-            <Link to="/recreacao" className="rounded-full border border-white/30 bg-white/5 px-6 py-3 text-sm font-semibold backdrop-blur transition hover:border-gold hover:text-gold">
+            <Link to="/recreacao" className="rounded-full border border-on-ink/30 bg-on-ink/5 px-6 py-3 text-sm font-semibold backdrop-blur transition hover:border-gold hover:text-gold">
               Espaço Recreação
             </Link>
             <a
               href={waLink("Olá! Gostaria de falar convosco.")}
               target="_blank"
               rel="noreferrer"
-              className="rounded-full border border-white/30 bg-white/5 px-6 py-3 text-sm font-semibold backdrop-blur transition hover:border-gold hover:text-gold"
+              className="rounded-full border border-on-ink/30 bg-on-ink/5 px-6 py-3 text-sm font-semibold backdrop-blur transition hover:border-gold hover:text-gold"
             >
               Falar no WhatsApp
             </a>
@@ -148,15 +148,15 @@ export default function Home() {
       </section>
 
       {/* ÁREA INFANTIL */}
-      <section className="bg-primary py-20 text-white">
+      <section className="bg-primary py-20 text-on-ink">
         <div className="mx-auto max-w-6xl px-4">
           <SectionHead eyebrow="Área Infantil" title="Diversão sem limites para os mais pequenos" tone="dark" />
           <div className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-3 md:grid-rows-2">
             <div className="relative overflow-hidden rounded-2xl md:col-span-2 md:row-span-2">
               <img src={kids} alt="Parque infantil e insufláveis" className="h-full w-full object-cover" loading="lazy" />
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-6">
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/80 to-transparent p-6">
                 <h3 className="font-display text-2xl">Parque Infantil & Insufláveis</h3>
-                <p className="text-sm text-white/80">Espaço seguro e supervisionado.</p>
+                <p className="text-sm text-on-ink/80">Espaço seguro e supervisionado.</p>
               </div>
             </div>
             <FeatureCard label="Motas para Crianças" img={motorcycle} />
@@ -180,11 +180,11 @@ export default function Home() {
                   loading="lazy"
                 />
               </div>
-              <div className="flex flex-col justify-between rounded-2xl bg-primary p-8 text-white">
+              <div className="flex flex-col justify-between rounded-2xl bg-primary p-8 text-on-ink">
                 <div>
                   <p className="text-xs uppercase tracking-[0.25em] text-gold">{featured[0].category}</p>
                   <h3 className="mt-3 font-display text-3xl">{featured[0].name}</h3>
-                  <p className="mt-3 text-sm text-white/70">{featured[0].description || "Preparado com receita da casa."}</p>
+                  <p className="mt-3 text-sm text-on-ink/70">{featured[0].description || "Preparado com receita da casa."}</p>
                   <p className="mt-4 font-display text-2xl text-gold">{formatKz(featured[0].price)}</p>
                 </div>
                 <div className="mt-8 flex flex-col gap-3">
@@ -197,7 +197,7 @@ export default function Home() {
                   >
                     Adicionar ao Carrinho <ArrowRight className="h-4 w-4" />
                   </button>
-                  <Link to="/menu" className="inline-flex items-center justify-center gap-2 rounded-full border border-white/30 px-5 py-2.5 text-sm font-semibold transition hover:border-gold hover:text-gold">
+                  <Link to="/menu" className="inline-flex items-center justify-center gap-2 rounded-full border border-on-ink/30 px-5 py-2.5 text-sm font-semibold transition hover:border-gold hover:text-gold">
                     Ver Menu Completo
                   </Link>
                 </div>
@@ -206,7 +206,7 @@ export default function Home() {
           ) : (
             <div className="mt-12 text-center">
               <p className="text-muted-foreground">Nenhum item do menu disponível de momento.</p>
-              <Link to="/menu" className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white">
+              <Link to="/menu" className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-on-ink">
                 Ver Menu <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
@@ -264,22 +264,22 @@ export default function Home() {
       </section>
 
       {/* CTA + Contactos */}
-      <section className="bg-primary py-20 text-white">
+      <section className="bg-primary py-20 text-on-ink">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 md:grid-cols-2 md:items-center">
           <div>
             <p className="text-xs uppercase tracking-[0.25em] text-gold">Visite-nos</p>
             <h2 className="mt-3 font-display text-4xl md:text-5xl">Estamos à sua espera</h2>
-            <p className="mt-4 max-w-md text-white/70">
+            <p className="mt-4 max-w-md text-on-ink/70">
               Traga a família, os amigos ou a sua próxima celebração. Fazemos deste um dia inesquecível.
             </p>
           </div>
-          <div className="grid gap-4 rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur">
+          <div className="grid gap-4 rounded-2xl border border-on-ink/10 bg-on-ink/5 p-6 backdrop-blur">
             <InfoRow icon={<MapPin className="h-5 w-5 text-gold" />} title="Morada" text="Rua Serpa Pinto, Cuito – Bié" />
             <InfoRow icon={<Phone className="h-5 w-5 text-gold" />} title="WhatsApp" text="+244 931 243 054" />
             <InfoRow icon={<Clock className="h-5 w-5 text-gold" />} title="Horário" text="Todos os dias · 10h – 23h" />
             <div className="flex gap-2 pt-2">
               <Link to="/reservas" className="flex-1 rounded-full bg-gold px-4 py-2.5 text-center text-sm font-semibold text-gold-foreground">Reservar</Link>
-              <a href={waLink("Olá!")} target="_blank" rel="noreferrer" className="flex-1 rounded-full border border-white/30 px-4 py-2.5 text-center text-sm font-semibold hover:border-gold hover:text-gold">WhatsApp</a>
+              <a href={waLink("Olá!")} target="_blank" rel="noreferrer" className="flex-1 rounded-full border border-on-ink/30 px-4 py-2.5 text-center text-sm font-semibold hover:border-gold hover:text-gold">WhatsApp</a>
             </div>
           </div>
         </div>
@@ -292,7 +292,7 @@ function SectionHead({ eyebrow, title, tone = "light" }: { eyebrow: string; titl
   return (
     <div className="text-center">
       <p className={`text-xs uppercase tracking-[0.3em] ${tone === "dark" ? "text-gold" : "text-gold"}`}>{eyebrow}</p>
-      <h2 className={`mx-auto mt-3 max-w-3xl font-display text-3xl sm:text-4xl md:text-5xl ${tone === "dark" ? "text-white" : "text-foreground"}`}>
+      <h2 className={`mx-auto mt-3 max-w-3xl font-display text-3xl sm:text-4xl md:text-5xl ${tone === "dark" ? "text-on-ink" : "text-foreground"}`}>
         {title}
       </h2>
       <div className="mx-auto mt-4 h-px w-16 bg-gold" />
@@ -304,7 +304,7 @@ function FeatureCard({ label, img }: { label: string; img: string }) {
   return (
     <div className="group relative overflow-hidden rounded-2xl">
       <img src={img} alt={label} className="h-full min-h-[180px] w-full object-cover transition duration-700 group-hover:scale-105" loading="lazy" />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-transparent" />
       <div className="absolute bottom-0 p-4">
         <h4 className="font-display text-lg">{label}</h4>
       </div>
@@ -317,8 +317,8 @@ function InfoRow({ icon, title, text }: { icon: React.ReactNode; title: string; 
     <div className="flex items-start gap-3">
       <div>{icon}</div>
       <div>
-        <p className="text-xs uppercase tracking-widest text-white/50">{title}</p>
-        <p className="text-sm text-white">{text}</p>
+        <p className="text-xs uppercase tracking-widest text-on-ink/50">{title}</p>
+        <p className="text-sm text-on-ink">{text}</p>
       </div>
     </div>
   );
