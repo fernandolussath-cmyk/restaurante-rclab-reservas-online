@@ -62,7 +62,7 @@ export function Footer() {
                 IA Generativa <span className="mx-1.5 text-gold/60">·</span> Certificado pelo Google
               </span>
               <span className="inline-flex items-center rounded-full border border-gold/25 bg-on-ink/[0.04] px-3 py-1.5 text-[11px] text-on-ink/75">
-                Engenheiro de Software
+                Engenharia de Software
               </span>
             </div>
           </div>
