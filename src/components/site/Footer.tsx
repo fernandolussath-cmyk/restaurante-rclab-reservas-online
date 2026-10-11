@@ -53,8 +53,18 @@ export function Footer() {
             Desenvolvido por{" "}
             <span className="font-semibold text-on-ink/70">Amândio Lussati</span>
           </div>
-          <div className="mt-1 text-[11px] text-on-ink/30">
-            Especialista em IA generativa certificado pelo Google
+          <div className="mt-3">
+            <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-gold/70">
+              Áreas de especialização
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <span className="inline-flex items-center rounded-full border border-gold/25 bg-on-ink/[0.04] px-3 py-1.5 text-[11px] text-on-ink/75">
+                IA Generativa <span className="mx-1.5 text-gold/60">·</span> Certificado pelo Google
+              </span>
+              <span className="inline-flex items-center rounded-full border border-gold/25 bg-on-ink/[0.04] px-3 py-1.5 text-[11px] text-on-ink/75">
+                Engenheiro de Software
+              </span>
+            </div>
           </div>
           <div className="mt-1 text-[11px] text-on-ink/30">
             <a href="mailto:fernandolussath@gmail.com" className="text-gold/70 transition hover:text-gold">
