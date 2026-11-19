@@ -89,10 +89,10 @@ function AdminPage() {
   async function save() {
     setSaving(true);
     try {
-      let range: "Menu!A2:G1000" | "Eventos!A2:E1000" | "Anuncios!A2:C1000" | "Recreacao!A2:F1000";
+      let range: "Menu!A2:F1000" | "Eventos!A2:E1000" | "Anuncios!A2:C1000" | "Recreacao!A2:F1000";
       let values: (string | number | boolean)[][];
       if (tab === "menu") {
-        range = "Menu!A2:G1000";
+        range = "Menu!A2:F1000";
         values = menuSheetRows(menuRows);
       } else if (tab === "eventos") {
         range = "Eventos!A2:E1000";
