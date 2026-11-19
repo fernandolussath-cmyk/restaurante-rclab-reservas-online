@@ -4,7 +4,6 @@ import { useQuery } from "@tanstack/react-query";
 import {
   Menu as MenuIcon,
   X,
-  MessageCircle,
   EllipsisVertical,
   ChevronLeft,
   ChevronRight,
@@ -18,7 +17,6 @@ import {
   Heart,
 } from "lucide-react";
 import { CartDrawer } from "./CartDrawer";
-import { waLink } from "@/lib/whatsapp";
 import { cn } from "@/lib/utils";
 import { RClubLogo } from "./RClubLogo";
 import { Button } from "@/components/ui/button";
@@ -185,16 +183,6 @@ export function Header() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-          <a
-            href={waLink("Olá! Gostaria de mais informações sobre o R Club Reencontro.")}
-            target="_blank"
-            rel="noreferrer"
-            aria-label="Contactar o R Club pelo WhatsApp"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#22c55e] text-white shadow-md shadow-emerald-500/20 ring-2 ring-emerald-300/20 transition hover:scale-105 hover:bg-[#16a34a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 sm:h-10 sm:w-10"
-          >
-            <MessageCircle className="h-4 w-4 sm:h-5 sm:w-5" />
-          </a>
-
           <div className="rounded-full transition hover:bg-on-ink/10 [&_button]:h-9 [&_button]:w-9 [&_button]:rounded-full sm:[&_button]:h-10 sm:[&_button]:w-10">
             <CartDrawer />
           </div>
