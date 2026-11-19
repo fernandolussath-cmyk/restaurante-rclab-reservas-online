@@ -10,6 +10,7 @@ import { adminLogin, adminWriteSheet } from "@/lib/admin.functions";
 import { adminUploadImage } from "@/lib/admin-upload.functions";
 import { announcementsQueryOptions, eventsQueryOptions, menuQueryOptions, recreationQueryOptions } from "@/lib/queries";
 import type { Announcement, EventItem, MenuItem, RecreationItem } from "@/lib/sheets-types";
+import { menuSheetRows } from "@/lib/menu-utils";
 import { Toaster } from "@/components/ui/sonner";
 
 export const Route = createFileRoute("/gestao-rclub")({
@@ -88,11 +89,11 @@ function AdminPage() {
   async function save() {
     setSaving(true);
     try {
-      let range: "Menu!A2:F1000" | "Eventos!A2:E1000" | "Anuncios!A2:C1000" | "Recreacao!A2:F1000";
+      let range: "Menu!A2:G1000" | "Eventos!A2:E1000" | "Anuncios!A2:C1000" | "Recreacao!A2:F1000";
       let values: (string | number | boolean)[][];
       if (tab === "menu") {
-        range = "Menu!A2:F1000";
-        values = menuRows.filter((x) => x.name.trim()).map((x) => [x.name, x.description, x.category, x.price, x.image, x.available]);
+        range = "Menu!A2:G1000";
+        values = menuSheetRows(menuRows);
       } else if (tab === "eventos") {
         range = "Eventos!A2:E1000";
         values = eventRows.filter((x) => x.title.trim()).map((x) => [x.title, x.description, x.image, x.date, x.time]);
@@ -103,7 +104,8 @@ function AdminPage() {
         range = "Recreacao!A2:F1000";
         values = recreationRows.filter((x) => x.name.trim()).map((x) => [x.name, x.description, x.category, x.price, x.image, x.available]);
       }
-      await adminWriteSheet({ data: { token, range, values: padRows(values, range.startsWith("Anuncios") ? 3 : range.startsWith("Eventos") ? 5 : 6) } });
+      const width = range.startsWith("Menu") ? 7 : range.startsWith("Anuncios") ? 3 : range.startsWith("Eventos") ? 5 : 6;
+      await adminWriteSheet({ data: { token, range, values: padRows(values, width) } });
       await queryClient.invalidateQueries();
       toast.success("Alterações guardadas com sucesso");
     } catch (error) {
@@ -200,17 +202,65 @@ function Shell({title,add,children}:{title:string;add:()=>void;children:ReactNod
 }
 
 function MenuEditor({rows,setRows,token}:{rows:MenuItem[];setRows:Dispatch<SetStateAction<MenuItem[]>>;token:string}) {
-  return <Shell title="Menu" add={()=>setRows(r=>[...r,{id:crypto.randomUUID(),name:"",description:"",category:"Pratos Principais",price:0,image:"",available:true}])}>
+  function update(index:number, patch:Partial<MenuItem>) {
+    setRows(current => current.map((row,i) => i === index ? {...row,...patch} : row));
+  }
+
+  function updateOption(index:number, optionIndex:number, patch:Partial<{label:string;price:number}>) {
+    setRows(current => current.map((row,i) => i === index
+      ? {...row, priceOptions:(row.priceOptions ?? []).map((option,j) => j === optionIndex ? {...option,...patch} : option)}
+      : row));
+  }
+
+  function addOption(index:number) {
+    setRows(current => current.map((row,i) => i === index
+      ? {...row, priceOptions:[...(row.priceOptions ?? []), {label:"Novo tamanho",price:row.price}]}
+      : row));
+  }
+
+  function removeOption(index:number, optionIndex:number) {
+    setRows(current => current.map((row,i) => i === index
+      ? {...row, priceOptions:(row.priceOptions ?? []).filter((_,j) => j !== optionIndex)}
+      : row));
+  }
+
+  return <Shell title="Menu" add={()=>setRows(r=>[...r,{id:crypto.randomUUID(),name:"",description:"",category:"Pratos com Frango",price:0,image:"",available:true}])}>
     {rows.map((r,i)=><div key={r.id} className="grid gap-4 rounded-2xl border bg-card p-4 md:grid-cols-6">
       <div className="grid gap-3 md:col-span-5 md:grid-cols-4">
-        <Field label="Nome" value={r.name} onChange={v=>setRows(x=>x.map((a,j)=>j===i?{...a,name:v}:a))}/>
-        <Field label="Descrição" value={r.description} onChange={v=>setRows(x=>x.map((a,j)=>j===i?{...a,description:v}:a))}/>
-        <Field label="Categoria" value={r.category} onChange={v=>setRows(x=>x.map((a,j)=>j===i?{...a,category:v}:a))}/>
-        <Field label="Preço (Kz)" type="number" value={r.price} onChange={v=>setRows(x=>x.map((a,j)=>j===i?{...a,price:Number(v)}:a))}/>
+        <Field label="Nome" value={r.name} onChange={v=>update(i,{name:v})}/>
+        <Field label="Descrição" value={r.description} onChange={v=>update(i,{description:v})}/>
+        <Field label="Categoria" value={r.category} onChange={v=>update(i,{category:v})}/>
+        <Field label="Preço base/único (Kz)" type="number" value={r.price} onChange={v=>update(i,{price:Number(v)})}/>
       </div>
-      <div className="md:col-span-1"><ImageUploader token={token} value={r.image} onChange={url=>setRows(x=>x.map((a,j)=>j===i?{...a,image:url}:a))}/></div>
+      <div className="md:col-span-1"><ImageUploader token={token} value={r.image} onChange={url=>update(i,{image:url})}/></div>
+
+      <div className="space-y-3 rounded-xl border border-amber-200 bg-amber-50/50 p-3 md:col-span-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p className="text-sm font-semibold text-slate-800">Tamanhos e preços opcionais</p>
+            <p className="text-xs text-slate-500">Use esta área para pizzas ou produtos com mais de um preço.</p>
+          </div>
+          <button type="button" onClick={()=>addOption(i)} className="rounded-full border border-emerald-800 px-3 py-1.5 text-xs font-semibold text-emerald-900 hover:bg-emerald-50">
+            <Plus className="mr-1 inline h-3.5 w-3.5"/> Adicionar tamanho
+          </button>
+        </div>
+        {(r.priceOptions ?? []).length === 0 ? (
+          <p className="text-xs text-slate-500">Este produto utiliza apenas o preço base/único acima.</p>
+        ) : (
+          <div className="grid gap-2 sm:grid-cols-3">
+            {r.priceOptions?.map((option,j)=><div key={j} className="grid grid-cols-[1fr_100px_34px] items-end gap-2 rounded-lg bg-white p-2">
+              <Field label="Tamanho/opção" value={option.label} onChange={v=>updateOption(i,j,{label:v})}/>
+              <Field label="Preço (Kz)" type="number" value={option.price} onChange={v=>updateOption(i,j,{price:Number(v)})}/>
+              <button type="button" aria-label="Remover tamanho" title="Remover tamanho" onClick={()=>removeOption(i,j)} className="mb-1 flex h-9 w-9 items-center justify-center rounded-lg text-red-600 hover:bg-red-50">
+                <X size={17}/>
+              </button>
+            </div>)}
+          </div>
+        )}
+      </div>
+
       <div className="flex items-center justify-between border-t pt-3 md:col-span-6 md:border-t-0 md:pt-0">
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={r.available} onChange={e=>setRows(x=>x.map((a,j)=>j===i?{...a,available:e.target.checked}:a))}/> Disponível</label>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={r.available} onChange={e=>update(i,{available:e.target.checked})}/> Disponível</label>
         <button type="button" onClick={()=>setRows(x=>x.filter((_,j)=>j!==i))} className="inline-flex items-center gap-2 rounded-lg p-2 text-sm text-red-600 hover:bg-red-50"><Trash2 size={18}/> Remover</button>
       </div>
     </div>)}
