@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { adminLogin, adminWriteSheet } from "@/lib/admin.functions";
+import { adminWriteMenuSheet } from "@/lib/admin-menu.functions";
 import { adminUploadImage } from "@/lib/admin-upload.functions";
 import { announcementsQueryOptions, eventsQueryOptions, menuQueryOptions, recreationQueryOptions } from "@/lib/queries";
 import type { Announcement, EventItem, MenuItem, RecreationItem } from "@/lib/sheets-types";
@@ -105,7 +106,11 @@ function AdminPage() {
         values = recreationRows.filter((x) => x.name.trim()).map((x) => [x.name, x.description, x.category, x.price, x.image, x.available]);
       }
       const width = range.startsWith("Menu") ? 7 : range.startsWith("Anuncios") ? 3 : range.startsWith("Eventos") ? 5 : 6;
-      await adminWriteSheet({ data: { token, range, values: padRows(values, width) } });
+      if (tab === "menu") {
+        await adminWriteMenuSheet({ data: { token, values: padRows(values, 7) } });
+      } else {
+        await adminWriteSheet({ data: { token, range, values: padRows(values, width) } });
+      }
       await queryClient.invalidateQueries();
       toast.success("Alterações guardadas com sucesso");
     } catch (error) {
