@@ -1,5 +1,6 @@
 import type { MenuItem, EventItem, Announcement, RecreationItem } from "./sheets-types";
 import { SEED_ANNOUNCEMENTS, SEED_EVENTS, SEED_MENU, SEED_RECREATION } from "./seed-data";
+import { parsePriceOptions } from "./menu-utils";
 
 const GATEWAY = "https://connector-gateway.lovable.dev/google_sheets/v4";
 
@@ -39,7 +40,7 @@ export async function fetchMenuItems(): Promise<MenuItem[]> {
   const id = process.env.MENU_SPREADSHEET_ID;
   if (!id) return SEED_MENU;
   try {
-    const rows = await readRange(id, "Menu!A2:F1000");
+    const rows = await readRange(id, "Menu!A2:G1000");
     if (!rows.length) return SEED_MENU;
     return rows
       .filter((r) => r[0])
@@ -51,6 +52,7 @@ export async function fetchMenuItems(): Promise<MenuItem[]> {
         price: parseNum(r[3]),
         image: r[4] ?? "",
         available: parseBool(r[5]),
+        priceOptions: parsePriceOptions(r[6]),
       }));
   } catch (e) {
     console.error("[menu] fallback to seed:", e);

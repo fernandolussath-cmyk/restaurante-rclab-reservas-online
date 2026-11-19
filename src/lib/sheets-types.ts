@@ -1,3 +1,8 @@
+export interface PriceOption {
+  label: string;
+  price: number;
+}
+
 export interface MenuItem {
   id: string;
   name: string;
@@ -6,6 +11,7 @@ export interface MenuItem {
   price: number;
   image: string;
   available: boolean;
+  priceOptions?: PriceOption[];
 }
 
 export interface EventItem {
@@ -34,9 +40,11 @@ export interface RecreationItem {
 }
 
 export const MENU_CATEGORIES = [
-  "Sopas",
-  "Pratos Principais",
-  "Petiscos",
-  "Bebidas",
-  "Sobremesas",
+  "Pizzas",
+  "Pratos com Frango",
+  "Pratos com Carne",
+  "Hambúrgueres",
+  "Grelhados",
+  "Bebidas e Sobremesas",
+  "Extras",
 ] as const;
