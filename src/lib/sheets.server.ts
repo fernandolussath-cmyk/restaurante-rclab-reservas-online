@@ -1,4 +1,5 @@
 import type { MenuItem, EventItem, Announcement, RecreationItem } from "./sheets-types";
+import { MENU_CATEGORIES } from "./sheets-types";
 import { SEED_ANNOUNCEMENTS, SEED_EVENTS, SEED_MENU, SEED_RECREATION } from "./seed-data";
 import { parsePriceOptions } from "./menu-utils";
 
@@ -42,18 +43,28 @@ export async function fetchMenuItems(): Promise<MenuItem[]> {
   try {
     const rows = await readRange(id, "Menu!A2:G1000");
     if (!rows.length) return SEED_MENU;
-    return rows
+    const sheetItems = rows
       .filter((r) => r[0])
       .map((r, i): MenuItem => ({
         id: `s${i}`,
         name: r[0] ?? "",
         description: r[1] ?? "",
-        category: r[2] ?? "Pratos Principais",
+        category: r[2] ?? "",
         price: parseNum(r[3]),
         image: r[4] ?? "",
         available: parseBool(r[5]),
         priceOptions: parsePriceOptions(r[6]),
       }));
+
+    // The connected sheet may still contain the previous demonstration catalogue.
+    // Until the administrator saves the new categories, show the supplied R Club menu
+    // instead of mixing old demo items with the new catalogue.
+    const allowedCategories = new Set<string>(MENU_CATEGORIES);
+    if (sheetItems.some((item) => !allowedCategories.has(item.category))) {
+      console.warn("[menu] legacy categories detected; using the new catalogue until the menu is saved in admin");
+      return SEED_MENU;
+    }
+    return sheetItems;
   } catch (e) {
     console.error("[menu] fallback to seed:", e);
     return SEED_MENU;
