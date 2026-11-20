@@ -49,7 +49,7 @@ export const useCart = create<CartState>()(
     }),
     {
       name: "rclub-cart",
-      storage: createJSONStorage(() => localStorage),,
+      storage: createJSONStorage(() => localStorage),
     },
   ),
 );
