@@ -218,8 +218,9 @@ function AdminPage() {
                 </article>;
               })}
             </div>
+            <style>{"@media print { body * { visibility:hidden !important; } #rclub-table-qrs, #rclub-table-qrs * { visibility:visible !important; } #rclub-table-qrs { position:absolute; inset:0; width:100%; } .table-qr-card { break-inside:avoid; } }"}</style>
           </section>}
-          {tab!=="dashboard"&&tab!=="pedidos"&&tab!=="menu"&&tab!=="eventos"&&tab!=="anuncios"&&tab!=="recreacao"&&tab!=="categorias"&&tab!=="produtos"&&<div className="rounded-2xl border bg-white p-6"><h3 className="text-lg font-semibold">{labels[tab]}</h3><p className="mt-2 text-slate-600">Módulo disponível na navegação. A funcionalidade específica será implementada progressivamente.</p></div>}
+          {tab!=="dashboard"&&tab!=="pedidos"&&tab!=="menu"&&tab!=="eventos"&&tab!=="anuncios"&&tab!=="recreacao"&&tab!=="qr"&&tab!=="categorias"&&tab!=="produtos"&&<div className="rounded-2xl border bg-white p-6"><h3 className="text-lg font-semibold">{labels[tab]}</h3><p className="mt-2 text-slate-600">Módulo disponível na navegação. A funcionalidade específica será implementada progressivamente.</p></div>}
         </main>
       </div>
     </div>
