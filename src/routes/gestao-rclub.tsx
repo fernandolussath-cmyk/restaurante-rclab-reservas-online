@@ -285,6 +285,7 @@ function DashboardPanel({ token }: { token: string }) {
   const rows = orders.data ?? [];
   const metrics = [
     { label: "Pedidos registados", value: rows.length },
+    { label: "Aguardando WhatsApp", value: rows.filter((row) => row[6] === "Aguardando envio").length },
     { label: "Recebidos", value: rows.filter((row) => row[6] === "Recebido").length },
     { label: "Em preparação", value: rows.filter((row) => row[6] === "Em preparação").length },
     { label: "Concluídos", value: rows.filter((row) => row[6] === "Concluído").length },
@@ -411,7 +412,7 @@ function OrdersPanel({ token }: { token: string }) {
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <label className="text-sm text-slate-600">Filtrar:</label>
         <select value={filter} onChange={(event) => setFilter(event.target.value)} className="rounded-lg border bg-white px-3 py-2 text-sm">
-          <option>Todos</option><option>Website</option><option>WhatsApp</option><option>Recebido</option><option>Confirmado</option><option>Em preparação</option><option>Pronto</option><option>Concluído</option><option>Cancelado</option>
+          <option>Todos</option><option>Website</option><option>WhatsApp</option><option>Aguardando envio</option><option>Recebido</option><option>Confirmado</option><option>Em preparação</option><option>Pronto</option><option>Concluído</option><option>Cancelado</option>
         </select>
         <span className="text-xs text-slate-500">{visibleRows.length} pedido(s)</span>
       </div>
