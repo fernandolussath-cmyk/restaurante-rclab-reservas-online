@@ -6,6 +6,7 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  useRouterState,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
@@ -99,13 +100,15 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const isAdminRoute = pathname.startsWith("/gestao-rclub");
   return (
     <QueryClientProvider client={queryClient}>
-      <div className="site-shell flex min-h-screen flex-col">
-        <Header />
+      <div className={isAdminRoute ? "min-h-screen" : "site-shell flex min-h-screen flex-col"}>
+        {!isAdminRoute && <Header />}
         <main className="flex-1"><Outlet /></main>
-        <Footer />
-        <WhatsAppFab />
+        {!isAdminRoute && <Footer />}
+        {!isAdminRoute && <WhatsAppFab />}
       </div>
     </QueryClientProvider>
   );
