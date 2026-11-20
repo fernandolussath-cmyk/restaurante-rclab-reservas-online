@@ -132,24 +132,25 @@ export const adminWriteSheet = createServerFn({ method: "POST" })
   });
 
 const orderSchema = z.object({
-  orderNumber:z.string().min(5).max(40), name:z.string().min(2).max(80), phone:z.string().min(6).max(30),
-  email:z.string().max(120).optional().or(z.literal("")), type:z.string().max(40), date:z.string().max(20), time:z.string().max(20),
+  orderNumber:z.string().min(5).max(40), name:z.string().max(80).optional().or(z.literal("")), phone:z.string().max(30).optional().or(z.literal("")),
+  email:z.string().max(120).optional().or(z.literal("")), type:z.string().max(40), date:z.string().max(20).optional().or(z.literal("")), time:z.string().max(20).optional().or(z.literal("")),
   address:z.string().max(200).optional(), location:z.string().max(300).optional(), notes:z.string().max(500).optional(),
-  items:z.string().max(3000), subtotal:z.number().nonnegative(), fee:z.number().nonnegative(), total:z.number().nonnegative(), status:z.string().max(40).optional()
+  items:z.string().max(3000), subtotal:z.number().nonnegative(), fee:z.number().nonnegative(), total:z.number().nonnegative(), status:z.string().max(40).optional(),
+  origin:z.enum(["Interno","Externo"]).default("Externo"), tableNumber:z.string().max(20).optional().or(z.literal("")), serviceMode:z.string().max(40).optional().or(z.literal(""))
 });
 async function sheetRequest(range:string,method:string,body?:unknown){
  const id=env("MENU_SPREADSHEET_ID"), url=`${GATEWAY}/spreadsheets/${id}/values/${encodeURIComponent(range)}`;
  return fetch(url+(method==="POST"?":append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS":"?valueInputOption=USER_ENTERED"),{method,headers:{Authorization:`Bearer ${env("LOVABLE_API_KEY")}`,"X-Connection-Api-Key":env("GOOGLE_SHEETS_API_KEY"),"Content-Type":"application/json"},...(body?{body:JSON.stringify(body)}:{})});
 }
 export const submitOrder = createServerFn({method:"POST"}).inputValidator(orderSchema).handler(async({data})=>{
- const values=[[data.orderNumber,data.name,data.phone,data.email||"",data.type,data.date,data.time,data.address||"",data.location||"",data.notes||"",data.items,data.subtotal,data.fee,data.total,data.status||"Recebido",new Date().toISOString()]];
- const res=await sheetRequest("Orders!A1:P1000","POST",{majorDimension:"ROWS",values});
+ const values=[[data.orderNumber,data.name||"",data.phone||"",data.email||"",data.type,data.date||"",data.time||"",data.address||"",data.location||"",data.notes||"",data.items,data.subtotal,data.fee,data.total,data.status||"Recebido",new Date().toISOString(),data.origin,data.tableNumber||"",data.serviceMode||""]];
+ const res=await sheetRequest("Orders!A1:S1000","POST",{majorDimension:"ROWS",values});
  if(!res.ok)throw new Error("Não foi possível registar o pedido no sistema.");
  return {ok:true};
 });
 export const adminGetOrders=createServerFn({method:"POST"}).inputValidator(z.object({token:z.string().min(20)})).handler(async({data})=>{
  if(!(await verifySession(data.token)))throw new Error("Sessão administrativa inválida ou expirada");
- const res=await fetch(`${GATEWAY}/spreadsheets/${env("MENU_SPREADSHEET_ID")}/values/Orders!A1:P1000`,{headers:{Authorization:`Bearer ${env("LOVABLE_API_KEY")}`,"X-Connection-Api-Key":env("GOOGLE_SHEETS_API_KEY")}});
+ const res=await fetch(`${GATEWAY}/spreadsheets/${env("MENU_SPREADSHEET_ID")}/values/Orders!A1:S1000`,{headers:{Authorization:`Bearer ${env("LOVABLE_API_KEY")}`,"X-Connection-Api-Key":env("GOOGLE_SHEETS_API_KEY")}});
  if(!res.ok)throw new Error("Não foi possível carregar pedidos.");
  const json=await res.json() as {values?:string[][]};return json.values||[];
 });
