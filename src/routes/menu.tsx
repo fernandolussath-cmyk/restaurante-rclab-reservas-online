@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { Minus, Plus, Search, ShoppingBag, X } from "lucide-react";
 import { menuQueryOptions } from "@/lib/queries";
@@ -33,6 +33,8 @@ export const Route = createFileRoute("/menu")({
 
 function MenuPage() {
   const { data } = useSuspenseQuery(menuQueryOptions);
+  const [tableNumber, setTableNumber] = useState("");
+  useEffect(() => { setTableNumber(new URLSearchParams(window.location.search).get("mesa") || ""); }, []);
   const [cat, setCat] = useState<string>("Todos");
   const [search, setSearch] = useState("");
   const [pizzaSizes, setPizzaSizes] = useState<Record<string, string>>({});
@@ -59,6 +61,7 @@ function MenuPage() {
       <section className="bg-background py-9 text-foreground md:py-12">
         <div className="mx-auto max-w-6xl px-4">
           <p className="text-center text-[11px] font-semibold uppercase tracking-[0.32em] text-gold">R Club Reencontro · Cuito</p>
+          {tableNumber && <p className="mx-auto mt-3 w-fit rounded-full bg-primary/10 px-4 py-2 text-sm font-semibold text-primary">Pedido na Mesa {tableNumber}</p>}
           <h1 className="mt-3 text-center font-display text-4xl md:text-6xl">O nosso menu</h1>
           <p className="mx-auto mt-3 max-w-xl text-center text-sm leading-6 text-muted-foreground md:text-base">
             Escolha os seus favoritos, ajuste as quantidades e continue para o seu pedido.
@@ -234,7 +237,7 @@ function MenuPage() {
                   <span className="font-display text-2xl font-semibold">{formatKz(cartTotal)}</span>
                 </div>
                 <Button asChild className="w-full rounded-none bg-primary text-primary-foreground" >
-                  <Link to="/checkout">Continuar para o pedido</Link>
+                  <a href={tableNumber ? "/checkout?mesa="+encodeURIComponent(tableNumber) : "/checkout"} className="flex h-10 w-full items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground">Continuar para o pedido</a>
                 </Button>
               </div>
             )}
