@@ -80,9 +80,8 @@ function downloadCsv(filename: string, headers: string[], rows: string[][]) {
   toast.success("Ficheiro exportado");
 }
 function escapeHtml(value: unknown) {
-  return String(value ?? "").replace(/[&<>"']/g, (char) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-  })[char] || char);
+  const entities: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" };
+  return String(value ?? "").replace(/[&<>\"']/g, (char) => entities[char] || char);
 }
 function printSale(order: string[]) {
   const popup = window.open("", "_blank", "width=720,height=850");
