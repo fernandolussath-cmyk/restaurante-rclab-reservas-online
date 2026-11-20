@@ -25,18 +25,16 @@ export const Route = createFileRoute("/checkout")({
 });
 
 const schema = z.object({
-  nome: z.string().trim().max(80).optional().or(z.literal("")),
-  telefone: z.string().trim().max(20).optional().or(z.literal("")),
+  nome: z.string().trim().min(2).max(80),
+  telefone: z.string().trim().min(6).max(20),
   email: z.string().trim().email().optional().or(z.literal("")),
   tipo: z.enum(["Restaurante", "Take Away", "Recreação", "Entrega ao Domicílio"]),
-  data: z.string().optional().or(z.literal("")),
-  hora: z.string().optional().or(z.literal("")),
+  data: z.string().min(1),
+  hora: z.string().min(1),
   endereco: z.string().trim().max(200).optional(),
   localizacao: z.string().trim().max(300).optional(),
   observacoes: z.string().max(500).optional(),
-}).refine((d) => !!d.nome && d.nome.length >= 2, {path:["nome"],message:"Informe o seu nome"})
-  .refine((d) => !!d.telefone && d.telefone.length >= 6, {path:["telefone"],message:"Informe um WhatsApp válido"})
-  .refine((d) => d.tipo !== "Entrega ao Domicílio" || (d.endereco && d.endereco.length >= 4), {
+}).refine((d) => d.tipo !== "Entrega ao Domicílio" || (d.endereco && d.endereco.length >= 4), {
     path: ["endereco"], message: "Informe o endereço de entrega",
   });
 
