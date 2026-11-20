@@ -4,7 +4,7 @@ import { z } from "zod";
 import { useCart } from "@/lib/cart-store";
 import { formatKz, waLink, WHATSAPP_NUMBER } from "@/lib/whatsapp";
 import { Copy, Check, MessageCircle, Landmark, Smartphone, Hash, Bike, MapPin, ShoppingBag } from "lucide-react";
-import { KursinhaPayButton } from "@/components/site/KursinhaPayButton";
+import { KursinhaPayButton } from "@/components/site/KursinhaPayButton";\nimport { submitOrder } from "@/lib/admin.functions";\nimport { toast } from "sonner";
 
 const DELIVERY_FEE = 1000;
 
