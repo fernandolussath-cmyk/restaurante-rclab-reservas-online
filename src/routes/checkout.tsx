@@ -56,6 +56,8 @@ function CheckoutPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [tipo, setTipo] = useState<"Restaurante" | "Take Away" | "Recreação" | "Entrega ao Domicílio">("Restaurante");
   const [orderNumber, setOrderNumber] = useState<string>("");
+  const [isSending, setIsSending] = useState(false);
+  const [registrationWarning, setRegistrationWarning] = useState(false);
   const deliveryFee = (payload?.tipo ?? tipo) === "Entrega ao Domicílio" ? DELIVERY_FEE : 0;
   const total = subtotal + deliveryFee;
 
@@ -90,40 +92,76 @@ function CheckoutPage() {
   }
 
   async function sendWhatsApp() {
-    if (!payload) return;
+    if (!payload || isSending) return;
+    setIsSending(true);
+    setRegistrationWarning(false);
     const order = generateOrderNumber();
     setOrderNumber(order);
     const lines = [
-      `*Novo Pedido — R Club Reencontro*`,
-      `📋 Nº: #${order}`,
-      ``,
-      `👤 ${payload.nome}`,
-      `📞 ${payload.telefone}`,
-      payload.email ? `✉️ ${payload.email}` : "",
-      `🍽️ Tipo: ${payload.tipo}`,
-      `📅 ${payload.data}  🕐 ${payload.hora}`,
-      payload.tipo === "Entrega ao Domicílio" && payload.endereco ? `📍 Endereço: ${payload.endereco}` : "",
-      payload.tipo === "Entrega ao Domicílio" && payload.localizacao ? `🗺️ Localização: ${payload.localizacao}` : "",
-      ``,
-      `*Produtos:*`,
-      ...items.map((i) => `• ${i.quantity}x ${i.name} — ${formatKz(i.price * i.quantity)}`),
-      ``,
-      `Subtotal: ${formatKz(subtotal)}`,
-      deliveryFee > 0 ? `Taxa de entrega: ${formatKz(deliveryFee)}` : "",
-      `*Total: ${formatKz(total)}*`,
-      payload.observacoes ? `\n📝 Observações: ${payload.observacoes}` : "",
-      ``,
-      `📎 Vou anexar o comprovativo de pagamento a seguir.`,
-    ]
-      .filter(Boolean)
-      .join("\n");
+      "*Novo Pedido — R Club Reencontro*",
+      \`📋 Nº: #\${order}\`,
+      "",
+      \`👤 \${payload.nome}\`,
+      \`📞 \${payload.telefone}\`,
+      payload.email ? \`✉️ \${payload.email}\` : "",
+      \`🍽️ Tipo: \${payload.tipo}\`,
+      \`📅 \${payload.data}  🕐 \${payload.hora}\`,
+      payload.tipo === "Entrega ao Domicílio" && payload.endereco ? \`📍 Endereço: \${payload.endereco}\` : "",
+      payload.tipo === "Entrega ao Domicílio" && payload.localizacao ? \`🗺️ Localização: \${payload.localizacao}\` : "",
+      "",
+      "*Produtos:*",
+      ...items.map((item) => \`• \${item.quantity}x \${item.name} — \${formatKz(item.price * item.quantity)}\`),
+      "",
+      \`Subtotal: \${formatKz(subtotal)}\`,
+      deliveryFee > 0 ? \`Taxa de entrega: \${formatKz(deliveryFee)}\` : "",
+      \`*Total: \${formatKz(total)}*\`,
+      payload.observacoes ? \`📝 Observações: \${payload.observacoes}\` : "",
+      "",
+      "📎 Vou anexar o comprovativo de pagamento a seguir.",
+    ].filter(Boolean).join("\n");
+
+    // Open a blank tab synchronously from the click handler so the browser does not block WhatsApp after the async save.
+    const whatsappTab = window.open("about:blank", "_blank");
+    const whatsappUrl = waLink(lines);
     try {
-      await createSiteOrder({ data: { number: order, createdAt: new Date().toISOString(), name: payload.nome, phone: payload.telefone, type: payload.tipo, total, items: JSON.stringify(items.map(i=>({name:i.name,quantity:i.quantity,price:i.price,image:i.image}))), notes: `Data: ${payload.data} | Hora: ${payload.hora}${payload.observacoes ? " | " + payload.observacoes : ""}`, address: payload.endereco || "" } });
+      await createSiteOrder({
+        data: {
+          number: order,
+          createdAt: new Date().toISOString(),
+          name: payload.nome,
+          phone: payload.telefone,
+          type: payload.tipo,
+          total,
+          items: JSON.stringify(items.map((item) => ({
+            name: item.name,
+            quantity: item.quantity,
+            price: item.price,
+            image: item.image ?? "",
+          }))),
+          notes: [
+            \`Data: \${payload.data}\`,
+            \`Hora: \${payload.hora}\`,
+            payload.observacoes ? \`Observações: \${payload.observacoes}\` : "",
+            payload.localizacao ? \`Localização: \${payload.localizacao}\` : "",
+          ].filter(Boolean).join(" | "),
+          address: payload.endereco ?? "",
+        },
+      });
+      setRegistrationWarning(false);
     } catch (error) {
-      console.error("Order persistence failed", error);
+      console.error("[checkout] order registration failed", error);
+      setRegistrationWarning(true);
+      if (whatsappTab) whatsappTab.document.title = "Pedido a enviar — R Club";
+    } finally {
+      if (whatsappTab) {
+        whatsappTab.location.href = whatsappUrl;
+        setStep("confirmado");
+      } else {
+        // Popup blockers may refuse the new tab. Navigate to WhatsApp in the current tab rather than losing the order.
+        window.location.href = whatsappUrl;
+      }
+      setIsSending(false);
     }
-    window.open(waLink(lines), "_blank");
-    setStep("confirmado");
   }
 
   return (
@@ -245,10 +283,12 @@ function CheckoutPage() {
               />
 
               <button
+                type="button"
                 onClick={sendWhatsApp}
-                className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-[#25D366] py-4 text-base font-semibold text-white shadow-lg transition hover:brightness-110"
+                disabled={isSending}
+                className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-[#25D366] py-4 text-base font-semibold text-white shadow-lg transition hover:brightness-110 disabled:cursor-wait disabled:opacity-60"
               >
-                <MessageCircle className="h-5 w-5" /> Enviar pedido via WhatsApp
+                <MessageCircle className="h-5 w-5" /> {isSending ? "A registar pedido…" : "Enviar pedido via WhatsApp"}
               </button>
               <p className="text-center text-xs text-muted-foreground">
                 Enviaremos para +{WHATSAPP_NUMBER}. Não se esqueça de anexar o comprovativo no chat.
@@ -268,8 +308,10 @@ function CheckoutPage() {
             </div>
             <h2 className="mt-4 font-display text-3xl">Pedido enviado!</h2>
             <p className="mt-2 text-muted-foreground">
-              Obrigado, {payload?.nome}. O seu pedido <strong>#{orderNumber}</strong> foi enviado para o WhatsApp.
+              Obrigado, {payload?.nome}. O seu pedido <strong>#{orderNumber}</strong> foi preparado para envio pelo WhatsApp.
             </p>
+            {registrationWarning && <p role="alert" className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">Não conseguimos registar automaticamente este pedido no painel. Envie a mensagem no WhatsApp e confirme o registo com a equipa do restaurante.</p>}
+            {!registrationWarning && <p className="mt-3 text-sm text-green-700">O pedido foi registado no sistema. A confirmação final depende da equipa do restaurante.</p>}
             <div className="mt-6 rounded-lg bg-gold/10 p-4 text-left text-sm text-primary">
               <p className="font-semibold">Próximos passos:</p>
               <ol className="mt-2 list-decimal space-y-1 pl-4">
