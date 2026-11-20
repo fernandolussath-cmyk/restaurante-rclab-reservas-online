@@ -145,7 +145,7 @@ async function sheetRequest(range:string,method:string,body?:unknown){
 export const submitOrder = createServerFn({method:"POST"}).inputValidator(orderSchema).handler(async({data})=>{
  const values=[[data.orderNumber,data.name||"",data.phone||"",data.email||"",data.type,data.date||"",data.time||"",data.address||"",data.location||"",data.notes||"",data.items,data.subtotal,data.fee,data.total,data.status||"Recebido",new Date().toISOString(),data.origin,data.tableNumber||"",data.serviceMode||""]];
  const res=await sheetRequest("Orders!A1:S1000","POST",{majorDimension:"ROWS",values});
- if(!res.ok)throw new Error("Não foi possível registar o pedido no sistema.");
+ if(!res.ok)throw new Error("Não foi possível registar o pedido no sistema (HTTP "+res.status+"). Confirme a ligação à folha Orders.");
  return {ok:true};
 });
 export const adminGetOrders=createServerFn({method:"POST"}).inputValidator(z.object({token:z.string().min(20)})).handler(async({data})=>{
