@@ -161,7 +161,10 @@ function AdminPage() {
   );
   const editable = ["menu","eventos","anuncios","recreacao"].includes(tab);
   async function changeOrderStatus(row:number,status:"Recebido"|"Em preparação"|"Pronto"|"Entregue"|"Cancelado"){try{await adminUpdateOrderStatus({data:{token,row,status}});await orders.refetch();toast.success("Estado do pedido actualizado");}catch(e){toast.error(e instanceof Error?e.message:"Falha ao actualizar pedido");}}
-  const orderRows=(orders.data||[]).map((r,i)=>({r,row:i+1})).filter(({r})=>r[0]);
+  const orderRows=(orders.data||[]).map((r,i)=>({r,row:i+1})).filter(({r})=>{
+    const first=String(r[0]??"").trim().toLowerCase();
+    return !!first && !["nº pedido","no pedido","pedido","número do pedido","numero do pedido","order number"].includes(first);
+  });
   const orderCount=(status:string)=>orderRows.filter(({r})=>r[14]===status).length;
   const labels:Record<string,string> = {dashboard:"Dashboard",pedidos:"Pedidos",categorias:"Categorias",produtos:"Produtos",menu:"Cardápios",eventos:"Eventos",anuncios:"Anúncios",recreacao:"Recreação",qr:"QR Mesas",equipa:"Equipe",clientes:"Clientes",fidelidade:"Fidelidade",cupons:"Cupons",relatorios:"Relatórios",exportacoes:"Exportações",faturas:"Faturas/Vendas",planos:"Planos",conta:"Conta Corrente",caixa:"Caixa",configuracoes:"Configurações"};
   return (
