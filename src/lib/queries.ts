@@ -4,7 +4,9 @@ import { getAnnouncements, getEvents, getMenuItems, getRecreation } from "./shee
 export const menuQueryOptions = queryOptions({
   queryKey: ["menu"],
   queryFn: () => getMenuItems(),
-  staleTime: 60_000,
+  staleTime: 0,
+  refetchInterval: 60_000,
+  refetchOnWindowFocus: true,
 });
 
 export const eventsQueryOptions = queryOptions({
