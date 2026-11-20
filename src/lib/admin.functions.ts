@@ -204,6 +204,10 @@ async function ensureOrdersSheetInternal(){
   const headerSaved=await sheetRequest(range,"PUT",{range,majorDimension:"ROWS",values:[ORDER_HEADERS]});
   if(!headerSaved.ok){const details=await headerSaved.text().catch(()=>"");throw new Error("Não foi possível criar os cabeçalhos da folha Orders (HTTP "+headerSaved.status+"): "+details.slice(0,400));}
  }
+ // Ensure payment columns exist even when the Orders tab already had its original A:S header.
+ const paymentHeadersRange="Orders!T1:U1";
+ const paymentHeaders=await sheetRequest(paymentHeadersRange,"PUT",{range:paymentHeadersRange,majorDimension:"ROWS",values:[["Pagamento","Data do pagamento"]]});
+ if(!paymentHeaders.ok){const details=await paymentHeaders.text().catch(()=>"");throw new Error("Não foi possível preparar as colunas de pagamento (HTTP "+paymentHeaders.status+"): "+details.slice(0,400));}
 }
 
 let ordersSheetReady:Promise<void>|undefined;
