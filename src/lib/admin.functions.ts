@@ -147,7 +147,7 @@ async function sheetRequest(range:string,method:string,body?:unknown){
 const ORDER_HEADERS = [
  "Nº Pedido","Nome","Telefone","Email","Tipo","Data","Hora","Endereço",
  "Localização","Observações","Itens","Subtotal","Taxa","Total","Estado",
- "Criado em","Origem","Mesa","Modalidade"
+ "Criado em","Origem","Mesa","Modalidade","Pagamento","Data do pagamento"
 ];
 
 type OrdersSheetInfo = { properties?: { sheetId?: number; title?: string } };
@@ -187,7 +187,7 @@ async function ensureOrdersSheetInternal(){
   }
  }
  if(!sheet || sheet.properties?.sheetId==null)throw new Error("A aba Orders não foi encontrada na planilha depois da verificação.");
- const headerRead=await sheetRequest("Orders!A1:S1","GET");
+ const headerRead=await sheetRequest("Orders!A1:U1","GET");
  if(!headerRead.ok){const details=await headerRead.text().catch(()=>"");throw new Error("Não foi possível verificar os cabeçalhos de Orders (HTTP "+headerRead.status+"): "+details.slice(0,400));}
  const headerJson=await headerRead.json() as {values?:string[][]};
  const firstRow=headerJson.values?.[0]||[];
@@ -200,7 +200,7 @@ async function ensureOrdersSheetInternal(){
    const inserted=await ordersBatchUpdate([{insertDimension:{range:{sheetId:sheet.properties.sheetId,dimension:"ROWS",startIndex:0,endIndex:1},inheritFromBefore:false}}]);
    if(!inserted.ok){const details=await inserted.text().catch(()=>"");throw new Error("Não foi possível preparar a primeira linha da folha Orders (HTTP "+inserted.status+"): "+details.slice(0,400));}
   }
-  const range="Orders!A1:S1";
+  const range="Orders!A1:U1";
   const headerSaved=await sheetRequest(range,"PUT",{range,majorDimension:"ROWS",values:[ORDER_HEADERS]});
   if(!headerSaved.ok){const details=await headerSaved.text().catch(()=>"");throw new Error("Não foi possível criar os cabeçalhos da folha Orders (HTTP "+headerSaved.status+"): "+details.slice(0,400));}
  }
@@ -231,10 +231,21 @@ export const submitOrder = createServerFn({method:"POST"}).inputValidator(orderS
 export const adminGetOrders=createServerFn({method:"POST"}).inputValidator(z.object({token:z.string().min(20)})).handler(async({data})=>{
  if(!(await verifySession(data.token)))throw new Error("Sessão administrativa inválida ou expirada");
  await ensureOrdersSheet();
- const res=await sheetRequest("Orders!A1:S1000","GET");
+ const res=await sheetRequest("Orders!A1:U1000","GET");
  if(!res.ok){const details=await res.text().catch(()=>"");throw new Error("Não foi possível carregar pedidos (HTTP "+res.status+"): "+details.slice(0,400));}
  const json=await res.json() as {values?:string[][]};return json.values||[];
 });
+
+export const adminMarkOrderPaid=createServerFn({method:"POST"}).inputValidator(z.object({token:z.string().min(20),row:z.number().int().min(2)})).handler(async({data})=>{
+ if(!(await verifySession(data.token)))throw new Error("Sessão administrativa inválida ou expirada");
+ await ensureOrdersSheet();
+ const paidRange=`Orders!T${data.row}:U${data.row}`;
+ const now=new Date().toISOString();
+ const res=await sheetRequest(paidRange,"PUT",{range:paidRange,majorDimension:"ROWS",values:[["Pago",now]]});
+ if(!res.ok){const details=await res.text().catch(()=>"");throw new Error("Não foi possível registar o pagamento (HTTP "+res.status+"): "+details.slice(0,400));}
+ return {ok:true,paidAt:now};
+});
+
 export const adminUpdateOrderStatus=createServerFn({method:"POST"}).inputValidator(z.object({token:z.string().min(20),row:z.number().int().min(1),status:z.enum(["Recebido","Em preparação","Pronto","Entregue","Cancelado"])})).handler(async({data})=>{
  if(!(await verifySession(data.token)))throw new Error("Sessão administrativa inválida ou expirada");
  await ensureOrdersSheet();
