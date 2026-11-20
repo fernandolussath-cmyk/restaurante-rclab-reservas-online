@@ -13,7 +13,7 @@ type AdminLoginResult =
   | { ok: true; token: string }
   | { ok: false; reason: "not_configured" | "invalid_credentials" | "server_error" };
 
-function env(name: string) {
+export function env(name: string) {
   const value = process.env[name];
   if (!value) throw new Error(`Configuração em falta: ${name}`);
   return value;
@@ -69,7 +69,7 @@ async function createSession(email: string) {
   return `${payload}.${signature}`;
 }
 
-async function verifySession(token: string) {
+export async function verifySession(token: string) {
   const [payload, signature] = token.split(".");
   if (!payload || !signature) return false;
   const expected = await sign(payload, adminSecret());
@@ -130,3 +130,33 @@ export const adminWriteSheet = createServerFn({ method: "POST" })
     if (!res.ok) throw new Error(`Não foi possível guardar as alterações (${res.status})`);
     return { ok: true };
   });
+
+const orderSchema = z.object({
+  orderNumber:z.string().min(5).max(40), name:z.string().min(2).max(80), phone:z.string().min(6).max(30),
+  email:z.string().max(120).optional().or(z.literal("")), type:z.string().max(40), date:z.string().max(20), time:z.string().max(20),
+  address:z.string().max(200).optional(), location:z.string().max(300).optional(), notes:z.string().max(500).optional(),
+  items:z.string().max(3000), subtotal:z.number().nonnegative(), fee:z.number().nonnegative(), total:z.number().nonnegative(), status:z.string().max(40).optional()
+});
+async function sheetRequest(range:string,method:string,body?:unknown){
+ const id=env("MENU_SPREADSHEET_ID"), url=`${GATEWAY}/spreadsheets/${id}/values/${encodeURIComponent(range)}`;
+ return fetch(url+(method==="POST"?"?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS":"?valueInputOption=USER_ENTERED"),{method,headers:{Authorization:`Bearer ${env("LOVABLE_API_KEY")}',"X-Connection-Api-Key":env("GOOGLE_SHEETS_API_KEY"),"Content-Type":"application/json"},...(body?{body:JSON.stringify(body)}:{})});
+}
+export const submitOrder = createServerFn({method:"POST"}).inputValidator(orderSchema).handler(async({data})=>{
+ const values=[[data.orderNumber,data.name,data.phone,data.email||"",data.type,data.date,data.time,data.address||"",data.location||"",data.notes||"",data.items,data.subtotal,data.fee,data.total,data.status||"Recebido",new Date().toISOString()]];
+ const res=await sheetRequest("Orders!A1:P1000","POST",{majorDimension:"ROWS",values});
+ if(!res.ok)throw new Error("Não foi possível registar o pedido no sistema.");
+ return {ok:true};
+});
+export const adminGetOrders=createServerFn({method:"POST"}).inputValidator(z.object({token:z.string().min(20)})).handler(async({data})=>{
+ if(!(await verifySession(data.token)))throw new Error("Sessão administrativa inválida ou expirada");
+ const res=await fetch(`${GATEWAY}/spreadsheets/${env("MENU_SPREADSHEET_ID")}/values/Orders!A1:P1000`,{headers:{Authorization:`Bearer ${env("LOVABLE_API_KEY")}',"X-Connection-Api-Key":env("GOOGLE_SHEETS_API_KEY")}});
+ if(!res.ok)throw new Error("Não foi possível carregar pedidos.");
+ const json=await res.json() as {values?:string[][]};return json.values||[];
+});
+export const adminUpdateOrderStatus=createServerFn({method:"POST"}).inputValidator(z.object({token:z.string().min(20),row:z.number().int().min(2),status:z.enum(["Recebido","Em preparação","Pronto","Entregue","Cancelado"])})).handler(async({data})=>{
+ if(!(await verifySession(data.token)))throw new Error("Sessão administrativa inválida ou expirada");
+ const range=`Orders!O${data.row}:O${data.row}`;
+ const res=await sheetRequest(range,"PUT",{range,majorDimension:"ROWS",values:[[data.status]]});
+ if(!res.ok)throw new Error("Não foi possível actualizar o estado do pedido.");
+ return {ok:true};
+});
