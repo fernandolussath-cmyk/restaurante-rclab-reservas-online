@@ -39,7 +39,6 @@ function AdminPage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [expandedSections, setExpandedSections] = useState<string[]>(["Principal"]);
   const [saving, setSaving] = useState(false);
-  const [tableCount, setTableCount] = useState(10);
   const [soundAlerts, setSoundAlerts] = useState(false);
   const previousOrderIds = useRef<Set<string> | null>(null);
   const queryClient = useQueryClient();
@@ -217,7 +216,6 @@ function AdminPage() {
               <p className="mt-1 text-sm text-slate-600">Imprima um único código para o restaurante. Depois de abrir o menu, o cliente pode indicar a mesa antes de finalizar o pedido.</p>
               <div className="mt-4 flex flex-wrap items-end gap-3">
                 <button type="button" onClick={()=>window.print()} className="rounded-lg bg-emerald-900 px-4 py-2 font-semibold text-white">Imprimir / Guardar PDF</button>
-                <button type="button" onClick={()=>GenUI_placeholder()} className="hidden"> </button>
               </div>
             </div>
             <div id="rclub-table-qrs" className="mx-auto max-w-md">
