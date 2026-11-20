@@ -283,10 +283,8 @@ function CheckoutPage() {
                   { label: "Montante", value: formatKz(total) },
                 ]}
               />
-                {sending ? "A registar pedido..." : "Enviar pedido para o painel do restaurante"}
-              </button>
               <button type="button" onClick={sendWhatsApp} disabled={sending} className="flex w-full items-center justify-center gap-2 rounded-full bg-[#25D366] py-4 text-base font-semibold text-white shadow-lg disabled:opacity-60">
-                <MessageCircle className="h-5 w-5" /> Enviar pedido via WhatsApp
+                <MessageCircle className="h-5 w-5" /> {sending ? "A registar e a enviar..." : "Confirmar pedido e enviar via WhatsApp"}
               </button>
               {sendError && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{sendError}</p>}
               <p className="text-center text-xs text-muted-foreground">
