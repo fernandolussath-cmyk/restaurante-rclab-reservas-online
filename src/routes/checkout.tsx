@@ -89,7 +89,7 @@ function CheckoutPage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function sendWhatsApp() {
+  async function sendWhatsApp() {
     if (!payload) return;
     const order = generateOrderNumber();
     setOrderNumber(order);
