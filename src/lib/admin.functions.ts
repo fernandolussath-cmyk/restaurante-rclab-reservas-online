@@ -160,7 +160,7 @@ export const submitOrder = createServerFn({method:"POST"}).inputValidator(orderS
 export const adminGetOrders=createServerFn({method:"POST"}).inputValidator(z.object({token:z.string().min(20)})).handler(async({data})=>{
  if(!(await verifySession(data.token)))throw new Error("Sessão administrativa inválida ou expirada");
  const res=await fetch(`${GATEWAY}/spreadsheets/${env("MENU_SPREADSHEET_ID")}/values/Orders!A1:S1000`,{headers:{Authorization:`Bearer ${env("LOVABLE_API_KEY")}`,"X-Connection-Api-Key":env("GOOGLE_SHEETS_API_KEY")}});
- if(!res.ok)throw new Error("Não foi possível carregar pedidos.");
+ if(!res.ok){const details=await res.text().catch(()=>"");throw new Error("Não foi possível carregar pedidos (HTTP "+res.status+"): "+details.slice(0,240));}
  const json=await res.json() as {values?:string[][]};return json.values||[];
 });
 export const adminUpdateOrderStatus=createServerFn({method:"POST"}).inputValidator(z.object({token:z.string().min(20),row:z.number().int().min(1),status:z.enum(["Recebido","Em preparação","Pronto","Entregue","Cancelado"])})).handler(async({data})=>{
