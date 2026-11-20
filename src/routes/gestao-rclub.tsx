@@ -10,7 +10,7 @@ import { adminLogin, adminWriteSheet, adminGetOrders, adminUpdateOrderStatus, ad
 import { adminWriteMenuSheet } from "@/lib/admin-menu.functions";
 import { adminUploadImage } from "@/lib/admin-upload.functions";
 import { announcementsQueryOptions, eventsQueryOptions, menuQueryOptions, recreationQueryOptions } from "@/lib/queries";
-import type { Announcement, EventItem, MenuItem, RecreationItem } from "@/lib/sheets-types";
+import { MENU_CATEGORIES, type Announcement, type EventItem, type MenuItem, type RecreationItem } from "@/lib/sheets-types";
 import { menuSheetRows } from "@/lib/menu-utils";
 import { Toaster } from "@/components/ui/sonner";
 import { AdminWorkspace } from "@/components/AdminWorkspace";
@@ -315,7 +315,7 @@ function MenuEditor({rows,setRows,token}:{rows:MenuItem[];setRows:Dispatch<SetSt
       <div className="grid gap-3 md:col-span-5 md:grid-cols-4">
         <Field label="Nome" value={r.name} onChange={v=>update(i,{name:v})}/>
         <Field label="Descrição" value={r.description} onChange={v=>update(i,{description:v})}/>
-        <Field label="Categoria" value={r.category} onChange={v=>update(i,{category:v})}/>
+        <label className="block text-xs font-medium text-slate-600">Categoria<select value={r.category} onChange={e=>update(i,{category:e.target.value})} className="mt-1 w-full rounded-lg border bg-card px-3 py-2 text-sm">{MENU_CATEGORIES.map(category=><option key={category} value={category}>{category}</option>)}</select></label>
         <Field label="Preço base/único (Kz)" type="number" value={r.price} onChange={v=>update(i,{price:Number(v)})}/>
       </div>
       <div className="md:col-span-1"><ImageUploader token={token} value={r.image} onChange={url=>update(i,{image:url})}/></div>
