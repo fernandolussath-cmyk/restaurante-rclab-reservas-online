@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type Dispatch, type FormEvent, type ReactN
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   CalendarDays, Eye, EyeOff, Gamepad2, ImagePlus, LogIn, LogOut, Megaphone,
-  Plus, RefreshCw, Save, Trash2, Utensils, X,
+  Plus, RefreshCw, Save, Trash2, Utensils, X, Menu as MenuIcon, ShoppingBag, LayoutDashboard, FolderOpen, Users, Gift, Ticket, BarChart3, Download, Wallet, Settings, CreditCard, FileText, QrCode, ChevronDown, ChevronRight,
 } from "lucide-react";
 import { toast } from "sonner";
 import { adminLogin, adminWriteSheet } from "@/lib/admin.functions";
@@ -13,6 +13,7 @@ import { announcementsQueryOptions, eventsQueryOptions, menuQueryOptions, recrea
 import type { Announcement, EventItem, MenuItem, RecreationItem } from "@/lib/sheets-types";
 import { menuSheetRows } from "@/lib/menu-utils";
 import { Toaster } from "@/components/ui/sonner";
+import { createWhatsAppOrder, getAdminOrders, updateAdminOrders } from "@/lib/orders.functions";
 
 export const Route = createFileRoute("/gestao-rclub")({
   head: () => ({ meta: [
@@ -27,7 +28,7 @@ export const Route = createFileRoute("/gestao-rclub")({
   component: AdminPage,
 });
 
-type Tab = "menu" | "eventos" | "anuncios" | "recreacao";
+type Tab = "dashboard" | "pedidos" | "menu" | "eventos" | "anuncios" | "recreacao";
 
 function AdminPage() {
   const [token, setToken] = useState("");
@@ -35,7 +36,9 @@ function AdminPage() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loginError, setLoginError] = useState("");
-  const [tab, setTab] = useState<Tab>("menu");
+  const [tab, setTab] = useState<Tab>("dashboard");
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({ PRINCIPAL: true, CARDÁPIO: true, OPERACIONAL: true, MARKETING: true, DADOS: true, FINANCEIRO: true });
   const [saving, setSaving] = useState(false);
   const queryClient = useQueryClient();
 
@@ -128,45 +131,323 @@ function AdminPage() {
     </>
   );
 
-  const tabs: [Tab, string, typeof Utensils][] = [
-    ["menu", "Menu", Utensils], ["eventos", "Eventos", CalendarDays],
-    ["anuncios", "Anúncios", Megaphone], ["recreacao", "Recreação", Gamepad2],
+  const groups: { title: string; items: { label: string; icon: typeof Utensils; tab?: Tab }[] }[] = [
+    { title: "PRINCIPAL", items: [
+      { label: "Dashboard", icon: LayoutDashboard, tab: "dashboard" },
+      { label: "Pedidos", icon: ShoppingBag, tab: "pedidos" },
+    ]},
+    { title: "CARDÁPIO", items: [
+      { label: "Produtos e categorias", icon: Utensils, tab: "menu" },
+      { label: "Cardápios", icon: FolderOpen },
+    ]},
+    { title: "OPERACIONAL", items: [
+      { label: "QR Mesas", icon: QrCode },
+      { label: "Equipe", icon: Users },
+      { label: "Eventos", icon: CalendarDays, tab: "eventos" },
+      { label: "Recreação", icon: Gamepad2, tab: "recreacao" },
+    ]},
+    { title: "MARKETING", items: [
+      { label: "Clientes", icon: Users },
+      { label: "Fidelidade", icon: Gift },
+      { label: "Cupons", icon: Ticket },
+      { label: "Anúncios", icon: Megaphone, tab: "anuncios" },
+    ]},
+    { title: "DADOS", items: [
+      { label: "Relatórios", icon: BarChart3 },
+      { label: "Exportações", icon: Download },
+    ]},
+    { title: "FINANCEIRO", items: [
+      { label: "Faturas Vendas", icon: FileText },
+      { label: "Planos", icon: CreditCard },
+      { label: "Conta Corrente", icon: Wallet },
+      { label: "Caixa", icon: Wallet },
+    ]},
   ];
 
+  const sidebar = (
+    <aside className="flex h-full w-full flex-col bg-white text-slate-800 md:sticky md:top-16 md:h-[calc(100vh-4rem)] md:w-64 md:shrink-0">
+      <div className="border-b px-5 py-4">
+        <p className="font-semibold text-orange-600">R CLUB REENCONTRO</p>
+        <p className="text-xs text-slate-500">Painel de gestão</p>
+      </div>
+      <nav className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3">
+        {groups.map((group) => {
+          const expanded = openGroups[group.title] ?? true;
+          return (
+            <section key={group.title}>
+              <button
+                type="button"
+                onClick={() => setOpenGroups((current) => ({ ...current, [group.title]: !expanded }))}
+                aria-expanded={expanded}
+                className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-bold tracking-widest text-slate-500 hover:bg-slate-50"
+              >
+                {group.title}
+                {expanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+              </button>
+              {expanded && (
+                <div className="mt-1 space-y-1">
+                  {group.items.map((item) => {
+                    const Icon = item.icon;
+                    const active = item.tab === tab;
+                    return (
+                      <button
+                        key={item.label}
+                        type="button"
+                        disabled={!item.tab}
+                        title={item.tab ? item.label : "Módulo ainda não implementado"}
+                        onClick={() => {
+                          if (!item.tab) return;
+                          setTab(item.tab);
+                          setDrawerOpen(false);
+                        }}
+                        className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm transition ${active ? "bg-orange-500 font-semibold text-white" : item.tab ? "text-slate-700 hover:bg-slate-100" : "cursor-not-allowed text-slate-400"}`}
+                      >
+                        <Icon size={19} />
+                        <span className="flex-1">{item.label}</span>
+                        {!item.tab && <span className="text-[10px]">Em breve</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+          );
+        })}
+      </nav>
+      <div className="border-t p-4">
+        <button type="button" disabled className="mb-2 flex w-full cursor-not-allowed items-center gap-3 px-3 py-3 text-left text-sm text-slate-400">
+          <Settings size={19} /> Configurações <span className="ml-auto text-[10px]">Em breve</span>
+        </button>
+        <button type="button" onClick={logout} className="flex w-full items-center gap-3 px-3 py-3 text-left text-slate-700 hover:text-orange-600">
+          <LogOut size={19} /> Sair
+        </button>
+      </div>
+    </aside>
+  );
+
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen bg-slate-100 text-slate-900">
       <Toaster position="top-center" richColors />
-      <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4">
-          <div><p className="text-xs uppercase tracking-[0.25em] text-emerald-700">R Club Reencontro</p><h1 className="font-display text-2xl">Painel de Gestão</h1></div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Link to="/" className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium hover:bg-slate-50">Ver site</Link>
-            <Link to="/reservas" className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium hover:bg-slate-50">Reservas</Link>
-            <button type="button" onClick={logout} className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium hover:bg-slate-50"><LogOut size={16}/> Sair</button>
-          </div>
+      <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b bg-white px-4">
+        <button type="button" className="rounded-lg p-2 hover:bg-slate-100 md:hidden" onClick={() => setDrawerOpen(true)} aria-label="Abrir navegação">
+          <MenuIcon size={22} />
+        </button>
+        <div className="min-w-0">
+          <p className="text-xs uppercase tracking-widest text-orange-600">R Club Reencontro</p>
+          <h1 className="truncate font-display text-xl">Painel de Gestão</h1>
+        </div>
+        <div className="flex items-center gap-2">
+          <Link to="/" className="rounded-lg border px-3 py-2 text-sm hover:bg-slate-50">Ver site</Link>
+          <button type="button" onClick={logout} className="hidden rounded-lg border px-3 py-2 text-sm hover:bg-slate-50 md:block">Sair</button>
         </div>
       </header>
-      <main className="mx-auto max-w-7xl px-4 py-6">
-        <div className="mb-6 grid gap-2 rounded-2xl bg-emerald-950 p-2 sm:grid-cols-4">
-          {tabs.map(([id,label,Icon]) => (
-            <button key={id} type="button" onClick={() => setTab(id)} aria-pressed={tab === id}
-              className={`flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-medium transition ${tab === id ? "bg-[#efe7d8] text-emerald-950" : "text-white/75 hover:bg-white/10 hover:text-white"}`}>
-              <Icon size={17}/>{label}
-            </button>
-          ))}
-        </div>
-        {tab === "menu" && <MenuEditor rows={menuRows} setRows={setMenuRows} token={token}/>}
-        {tab === "eventos" && <EventEditor rows={eventRows} setRows={setEventRows} token={token}/>}
-        {tab === "anuncios" && <AnnouncementEditor rows={announcementRows} setRows={setAnnouncementRows}/>}
-        {tab === "recreacao" && <RecreationEditor rows={recreationRows} setRows={setRecreationRows} token={token}/>}
-        <div className="sticky bottom-4 mt-6 flex justify-end">
-          <button type="button" disabled={saving} onClick={save} className="inline-flex items-center gap-2 rounded-full bg-emerald-900 px-6 py-3 font-semibold text-white shadow-lg disabled:opacity-50">
-            {saving ? <RefreshCw className="animate-spin" size={18}/> : <Save size={18}/>}
-            {saving ? "A guardar…" : "Guardar alterações"}
-          </button>
-        </div>
-      </main>
+      <div className="flex min-h-[calc(100vh-4rem)]">
+        <div className="hidden md:block">{sidebar}</div>
+        {drawerOpen && (
+          <div className="fixed inset-0 z-40 md:hidden">
+            <button type="button" className="absolute inset-0 bg-black/50" aria-label="Fechar navegação" onClick={() => setDrawerOpen(false)} />
+            <div className="relative h-full w-[min(86vw,320px)] overflow-hidden shadow-2xl">
+              {sidebar}
+              <button type="button" onClick={() => setDrawerOpen(false)} aria-label="Fechar menu" className="absolute right-3 top-3 rounded-lg bg-slate-100 p-2">
+                <X size={20} />
+              </button>
+            </div>
+          </div>
+        )}
+        <main className="min-w-0 flex-1 px-4 py-5 md:px-6">
+          {tab === "dashboard" && <DashboardPanel token={token} />}
+          {tab === "pedidos" && <OrdersPanel token={token} />}
+          {tab === "menu" && <MenuEditor rows={menuRows} setRows={setMenuRows} token={token} />}
+          {tab === "eventos" && <EventEditor rows={eventRows} setRows={setEventRows} token={token} />}
+          {tab === "anuncios" && <AnnouncementEditor rows={announcementRows} setRows={setAnnouncementRows} />}
+          {tab === "recreacao" && <RecreationEditor rows={recreationRows} setRows={setRecreationRows} token={token} />}
+          {tab !== "dashboard" && tab !== "pedidos" && (
+            <div className="sticky bottom-4 mt-6 flex justify-end">
+              <button type="button" disabled={saving} onClick={save} className="inline-flex items-center gap-2 rounded-full bg-emerald-900 px-6 py-3 font-semibold text-white shadow-lg disabled:opacity-50">
+                {saving ? <RefreshCw className="animate-spin" size={18} /> : <Save size={18} />}
+                {saving ? "A guardar…" : "Guardar alterações"}
+              </button>
+            </div>
+          )}
+        </main>
+      </div>
     </div>
+  );
+}
+
+function DashboardPanel({ token }: { token: string }) {
+  const orders = useQuery({
+    queryKey: ["admin-orders", token],
+    queryFn: () => getAdminOrders({ data: { token } }),
+    enabled: !!token,
+    refetchInterval: 30000,
+  });
+  const rows = orders.data ?? [];
+  const metrics = [
+    { label: "Pedidos registados", value: rows.length },
+    { label: "Aguardando WhatsApp", value: rows.filter((row) => row[6] === "Aguardando envio").length },
+    { label: "Recebidos", value: rows.filter((row) => row[6] === "Recebido").length },
+    { label: "Em preparação", value: rows.filter((row) => row[6] === "Em preparação").length },
+    { label: "Concluídos", value: rows.filter((row) => row[6] === "Concluído").length },
+  ];
+  return (
+    <section>
+      <div className="mb-5 flex items-center justify-between gap-3">
+        <div><h2 className="font-display text-2xl">Dashboard</h2><p className="text-sm text-slate-500">Resumo dos pedidos registados no sistema.</p></div>
+        <button type="button" onClick={() => orders.refetch()} className="rounded-lg border bg-white px-3 py-2 text-sm"><RefreshCw size={15} className="mr-2 inline" />Actualizar</button>
+      </div>
+      {orders.isError && <p role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">Não foi possível carregar os pedidos. Verifique a folha Pedidos no Google Sheets.</p>}
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+        {metrics.map((metric) => (
+          <article key={metric.label} className="rounded-xl border bg-white p-4 shadow-sm">
+            <p className="text-sm text-slate-500">{metric.label}</p>
+            <p className="mt-2 text-3xl font-semibold tabular-nums">{orders.isLoading ? "—" : metric.value}</p>
+          </article>
+        ))}
+      </div>
+      <div className="mt-5 rounded-xl border bg-white p-4">
+        <div className="mb-3 flex items-center justify-between"><h3 className="font-semibold">Pedidos recentes</h3><span className="text-xs text-slate-500">Actualização automática a cada 30 segundos</span></div>
+        {rows.length === 0 ? <p className="text-sm text-slate-500">Ainda não existem pedidos registados.</p> : (
+          <div className="space-y-2">
+            {[...rows].reverse().slice(0, 5).map((row) => (
+              <div key={row[0]} className="flex flex-wrap items-center justify-between gap-2 border-b py-2 last:border-0">
+                <div><p className="text-sm font-semibold">{row[0]} · {row[2]}</p><p className="text-xs text-slate-500">{row[7]} · {row[1]}</p></div>
+                <p className="text-sm font-semibold">{Number(row[5] || 0).toLocaleString("pt-PT")} Kz</p>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function OrdersPanel({ token }: { token: string }) {
+  const queryClient = useQueryClient();
+  const orders = useQuery({
+    queryKey: ["admin-orders", token],
+    queryFn: () => getAdminOrders({ data: { token } }),
+    enabled: !!token,
+    refetchInterval: 30000,
+  });
+  const [rows, setRows] = useState<string[][]>([]);
+  const [filter, setFilter] = useState("Todos");
+  const [showWhatsAppForm, setShowWhatsAppForm] = useState(false);
+  const [creating, setCreating] = useState(false);
+  useEffect(() => {
+    if (orders.data) setRows(orders.data.map((row) => Array.from({ length: 11 }, (_, index) => row[index] ?? "")));
+  }, [orders.data]);
+
+  async function changeStatus(index: number, status: string) {
+    const updated = rows.map((row, rowIndex) => rowIndex === index ? row.map((value, column) => column === 6 ? status : value) : row);
+    setRows(updated);
+    try {
+      await updateAdminOrders({ data: { token, rows: updated } });
+      await queryClient.invalidateQueries({ queryKey: ["admin-orders", token] });
+      toast.success("Estado do pedido actualizado.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Não foi possível actualizar o pedido.");
+      await orders.refetch();
+    }
+  }
+
+  async function registerWhatsAppOrder(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    const parsedTotal = Number(formData.get("total"));
+    if (!Number.isFinite(parsedTotal) || parsedTotal <= 0) {
+      toast.error("Introduza um valor válido para o pedido.");
+      return;
+    }
+    setCreating(true);
+    try {
+      await createWhatsAppOrder({
+        data: {
+          token,
+          name: String(formData.get("name") ?? ""),
+          phone: String(formData.get("phone") ?? ""),
+          type: String(formData.get("type") ?? "Take Away") as "Restaurante" | "Take Away" | "Recreação" | "Entrega ao Domicílio",
+          total: parsedTotal,
+          description: String(formData.get("description") ?? ""),
+          notes: String(formData.get("notes") ?? ""),
+        },
+      });
+      form.reset();
+      setShowWhatsAppForm(false);
+      await queryClient.invalidateQueries({ queryKey: ["admin-orders", token] });
+      toast.success("Pedido do WhatsApp registado.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Não foi possível registar o pedido.");
+    } finally {
+      setCreating(false);
+    }
+  }
+
+  const visibleRows = rows.map((row, index) => ({ row, index })).filter(({ row }) =>
+    filter === "Todos" || row[6] === filter || row[7] === filter
+  ).reverse();
+
+  return (
+    <section>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div><h2 className="font-display text-2xl">Pedidos</h2><p className="text-sm text-slate-500">Pedidos submetidos no site e pedidos registados manualmente a partir do WhatsApp.</p></div>
+        <div className="flex gap-2">
+          <button type="button" onClick={() => orders.refetch()} className="rounded-lg border bg-white px-3 py-2 text-sm"><RefreshCw size={15} className="mr-2 inline" />Actualizar</button>
+          <button type="button" onClick={() => setShowWhatsAppForm((value) => !value)} className="rounded-lg bg-orange-500 px-3 py-2 text-sm font-semibold text-white hover:bg-orange-600">Registar WhatsApp</button>
+        </div>
+      </div>
+      {showWhatsAppForm && (
+        <form onSubmit={registerWhatsAppOrder} className="mb-5 grid gap-3 rounded-xl border bg-white p-4 sm:grid-cols-2">
+          <h3 className="font-semibold sm:col-span-2">Novo pedido recebido pelo WhatsApp</h3>
+          <label className="text-xs font-medium text-slate-600">Nome do cliente<input name="name" required minLength={2} maxLength={80} className="mt-1 w-full rounded-lg border px-3 py-2 text-sm" /></label>
+          <label className="text-xs font-medium text-slate-600">Telefone<input name="phone" required type="tel" minLength={6} maxLength={25} className="mt-1 w-full rounded-lg border px-3 py-2 text-sm" /></label>
+          <label className="text-xs font-medium text-slate-600">Tipo de pedido<select name="type" className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"><option>Take Away</option><option>Restaurante</option><option>Entrega ao Domicílio</option><option>Recreação</option></select></label>
+          <label className="text-xs font-medium text-slate-600">Total (Kz)<input name="total" required type="number" min="1" step="1" className="mt-1 w-full rounded-lg border px-3 py-2 text-sm" /></label>
+          <label className="text-xs font-medium text-slate-600 sm:col-span-2">Produtos e quantidades<textarea name="description" required rows={3} maxLength={3000} placeholder="Ex.: 2x Pizza Mista Grande; 1x Sumo natural" className="mt-1 w-full rounded-lg border px-3 py-2 text-sm" /></label>
+          <label className="text-xs font-medium text-slate-600 sm:col-span-2">Observações<textarea name="notes" rows={2} maxLength={1000} className="mt-1 w-full rounded-lg border px-3 py-2 text-sm" /></label>
+          <div className="flex justify-end gap-2 sm:col-span-2"><button type="button" onClick={() => setShowWhatsAppForm(false)} className="rounded-lg border px-4 py-2 text-sm">Cancelar</button><button disabled={creating} className="rounded-lg bg-orange-500 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{creating ? "A registar…" : "Guardar pedido"}</button></div>
+        </form>
+      )}
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <label className="text-sm text-slate-600">Filtrar:</label>
+        <select value={filter} onChange={(event) => setFilter(event.target.value)} className="rounded-lg border bg-white px-3 py-2 text-sm">
+          <option>Todos</option><option>Website</option><option>WhatsApp</option><option>Aguardando envio</option><option>Recebido</option><option>Confirmado</option><option>Em preparação</option><option>Pronto</option><option>Concluído</option><option>Cancelado</option>
+        </select>
+        <span className="text-xs text-slate-500">{visibleRows.length} pedido(s)</span>
+      </div>
+      {orders.isLoading ? <p className="py-8 text-center text-sm text-slate-500">A carregar pedidos…</p> :
+        orders.isError ? <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">Falha ao carregar pedidos. Confirme se existe a folha Pedidos no Google Sheets.</p> :
+        visibleRows.length === 0 ? <div className="rounded-xl border bg-white p-8 text-center text-sm text-slate-500">Nenhum pedido encontrado.</div> :
+        <div className="space-y-3">{visibleRows.map(({ row, index }) => {
+          let description = row[8];
+          try {
+            const items = JSON.parse(row[8] || "[]") as { name?: string; quantity?: number }[];
+            description = items.map((item) => `${item.quantity ?? 1}x ${item.name ?? "Produto"}`).join(" · ");
+          } catch { /* Display plain WhatsApp description. */ }
+          const phone = row[3].replace(/\D/g, "");
+          const waPhone = phone.startsWith("244") ? phone : phone.length === 9 ? `244${phone}` : phone;
+          return (
+            <article key={row[0]} className="rounded-xl border bg-white p-4 shadow-sm">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div><p className="font-semibold">{row[0]}</p><p className="text-sm text-slate-600">{row[2]} · {row[3]}</p><p className="text-xs text-slate-400">{row[1]} · {row[7]}</p></div>
+                <p className="font-semibold tabular-nums">{Number(row[5] || 0).toLocaleString("pt-PT")} Kz</p>
+              </div>
+              <p className="my-3 text-sm">{description}</p>
+              {row[9] && <p className="mb-2 text-xs text-slate-500">Observações: {row[9]}</p>}
+              {row[10] && <p className="mb-2 text-xs text-slate-500">Endereço: {row[10]}</p>}
+              <div className="flex flex-wrap items-center gap-2 border-t pt-3">
+                <label className="text-xs font-medium text-slate-600">Estado</label>
+                <select value={row[6]} onChange={(event) => void changeStatus(index, event.target.value)} className="min-w-0 flex-1 rounded-lg border bg-white px-3 py-2 text-sm">
+                  <option>Recebido</option><option>Confirmado</option><option>Em preparação</option><option>Pronto</option><option>Concluído</option><option>Cancelado</option>
+                </select>
+                <a href={`https://wa.me/${waPhone}`} target="_blank" rel="noreferrer" className="rounded-lg border border-green-200 px-3 py-2 text-sm font-medium text-green-700">Abrir WhatsApp</a>
+              </div>
+            </article>
+          );
+        })}</div>
+      }
+    </section>
   );
 }
 

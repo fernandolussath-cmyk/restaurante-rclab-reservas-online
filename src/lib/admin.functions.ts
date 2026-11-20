@@ -69,7 +69,7 @@ async function createSession(email: string) {
   return `${payload}.${signature}`;
 }
 
-async function verifySession(token: string) {
+export async function verifyAdminSession(token: string) {
   const [payload, signature] = token.split(".");
   if (!payload || !signature) return false;
   const expected = await sign(payload, adminSecret());
@@ -114,7 +114,7 @@ export const adminWriteSheet = createServerFn({ method: "POST" })
     }),
   )
   .handler(async ({ data }) => {
-    if (!(await verifySession(data.token))) throw new Error("Sessão administrativa inválida ou expirada");
+    if (!(await verifyAdminSession(data.token))) throw new Error("Sessão administrativa inválida ou expirada");
 
     const spreadsheetId = env("MENU_SPREADSHEET_ID");
     const url = `${GATEWAY}/spreadsheets/${spreadsheetId}/values/${encodeURIComponent(data.range)}?valueInputOption=USER_ENTERED`;
