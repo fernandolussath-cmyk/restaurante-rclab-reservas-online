@@ -143,10 +143,18 @@ async function sheetRequest(range:string,method:string,body?:unknown){
  return fetch(url+(method==="POST"?":append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS":"?valueInputOption=USER_ENTERED"),{method,headers:{Authorization:`Bearer ${env("LOVABLE_API_KEY")}`,"X-Connection-Api-Key":env("GOOGLE_SHEETS_API_KEY"),"Content-Type":"application/json"},...(body?{body:JSON.stringify(body)}:{})});
 }
 export const submitOrder = createServerFn({method:"POST"}).inputValidator(orderSchema).handler(async({data})=>{
- const values=[[data.orderNumber,data.name||"",data.phone||"",data.email||"",data.type,data.date||"",data.time||"",data.address||"",data.location||"",data.notes||"",data.items,data.subtotal,data.fee,data.total,data.status||"Recebido",new Date().toISOString(),data.origin,data.tableNumber||"",data.serviceMode||""]];
- const res=await sheetRequest("Orders!A1:S1000","POST",{majorDimension:"ROWS",values});
- if(!res.ok)throw new Error("Não foi possível registar o pedido no sistema (HTTP "+res.status+"). Confirme a ligação à folha Orders.");
- return {ok:true};
+ const values=[data.orderNumber,data.name||"",data.phone||"",data.email||"",data.type,data.date||"",data.time||"",data.address||"",data.location||"",data.notes||"",data.items,data.subtotal,data.fee,data.total,data.status||"Recebido",new Date().toISOString(),data.origin,data.tableNumber||"",data.serviceMode||""];
+ // Read and write to a concrete row instead of using the connector :append endpoint.
+ const current=await sheetRequest("Orders!A1:S1000","GET");
+ if(!current.ok){const details=await current.text().catch(()=>"");throw new Error("Não foi possível consultar a folha Orders (HTTP "+current.status+"): "+details.slice(0,240));}
+ const json=await current.json() as {values?:string[][]};
+ const rows=json.values||[];
+ const lastIndex=rows.reduce((last,row,index)=>row.some(cell=>String(cell??"").trim()!=="")?index:last,-1);
+ const rowNumber=lastIndex+2;
+ const range="Orders!A"+rowNumber+":S"+rowNumber;
+ const saved=await sheetRequest(range,"PUT",{range,majorDimension:"ROWS",values:[values]});
+ if(!saved.ok){const details=await saved.text().catch(()=>"");console.error("[orders] write failed",saved.status,details.slice(0,500));throw new Error("A folha Orders rejeitou a gravação (HTTP "+saved.status+"): "+details.slice(0,240));}
+ return {ok:true,row:rowNumber};
 });
 export const adminGetOrders=createServerFn({method:"POST"}).inputValidator(z.object({token:z.string().min(20)})).handler(async({data})=>{
  if(!(await verifySession(data.token)))throw new Error("Sessão administrativa inválida ou expirada");
