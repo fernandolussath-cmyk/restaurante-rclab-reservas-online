@@ -12,7 +12,8 @@ import { adminUploadImage } from "@/lib/admin-upload.functions";
 import { announcementsQueryOptions, eventsQueryOptions, menuQueryOptions, recreationQueryOptions } from "@/lib/queries";
 import type { Announcement, EventItem, MenuItem, RecreationItem } from "@/lib/sheets-types";
 import { menuSheetRows } from "@/lib/menu-utils";
-import { Toaster } from "@/components/ui/sonner";\nimport { getAdminOrders, updateAdminOrders } from "@/lib/orders.functions";
+import { Toaster } from "@/components/ui/sonner";
+import { getAdminOrders, updateAdminOrders } from "@/lib/orders.functions";
 
 export const Route = createFileRoute("/gestao-rclub")({
   head: () => ({ meta: [
@@ -35,7 +36,8 @@ function AdminPage() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loginError, setLoginError] = useState("");
-  const [tab, setTab] = useState<Tab>("dashboard");\n  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [tab, setTab] = useState<Tab>("dashboard");
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const queryClient = useQueryClient();
 
