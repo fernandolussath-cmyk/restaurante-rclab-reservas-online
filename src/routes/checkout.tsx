@@ -118,7 +118,7 @@ function CheckoutPage() {
       .filter(Boolean)
       .join("\n");
     try {
-      await createSiteOrder({ data: { number: order, createdAt: new Date().toISOString(), name: payload.nome, phone: payload.telefone, type: payload.tipo, total, items: JSON.stringify(items.map(i=>({name:i.name,quantity:i.quantity,price:i.price,image:i.image}))), notes: payload.observacoes || "", address: payload.endereco || "" } });
+      await createSiteOrder({ data: { number: order, createdAt: new Date().toISOString(), name: payload.nome, phone: payload.telefone, type: payload.tipo, total, items: JSON.stringify(items.map(i=>({name:i.name,quantity:i.quantity,price:i.price,image:i.image}))), notes: `Data: ${payload.data} | Hora: ${payload.hora}${payload.observacoes ? " | " + payload.observacoes : ""}`, address: payload.endereco || "" } });
     } catch (error) {
       console.error("Order persistence failed", error);
     }
