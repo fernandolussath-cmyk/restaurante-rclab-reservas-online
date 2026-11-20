@@ -238,7 +238,7 @@ export const adminGetOrders=createServerFn({method:"POST"}).inputValidator(z.obj
 export const adminUpdateOrderStatus=createServerFn({method:"POST"}).inputValidator(z.object({token:z.string().min(20),row:z.number().int().min(1),status:z.enum(["Recebido","Em preparação","Pronto","Entregue","Cancelado"])})).handler(async({data})=>{
  if(!(await verifySession(data.token)))throw new Error("Sessão administrativa inválida ou expirada");
  await ensureOrdersSheet();
- const range=\`Orders!O\${data.row}:O\${data.row}\`;
+ const range=`Orders!O${data.row}:O${data.row}`;
  const res=await sheetRequest(range,"PUT",{range,majorDimension:"ROWS",values:[[data.status]]});
  if(!res.ok){const details=await res.text().catch(()=>"");throw new Error("Não foi possível actualizar o estado do pedido (HTTP "+res.status+"): "+details.slice(0,400));}
  return {ok:true};
