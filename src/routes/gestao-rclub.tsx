@@ -132,7 +132,7 @@ function AdminPage() {
     {title:"Principal",items:[["dashboard","Dashboard"],["pedidos","Pedidos"]]},
     {title:"Cardápio",items:[["categorias","Categorias"],["produtos","Produtos"],["menu","Cardápios"]]},
     {title:"Operacional",items:[["qr","QR Mesas"],["equipa","Equipe"]]},
-    {title:"Marketing",items:[["clientes","Clientes"],["fidelidade","Fidelidade"],["cupons,"Cupons"]]},
+    {title:"Marketing",items:[["clientes","Clientes"],["fidelidade","Fidelidade"],["cupons","Cupons"]]},
     {title:"Dados",items:[["relatorios","Relatórios"],["exportacoes","Exportações"]]},
     {title:"Financeiro",items:[["faturas","Faturas/Vendas"],["planos","Planos"],["conta","Conta Corrente"],["caixa","Caixa"]]},
     {title:"",items:[["configuracoes","Configurações"]]},
