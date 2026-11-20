@@ -139,7 +139,7 @@ const orderSchema = z.object({
   origin:z.enum(["Interno","Externo"]).default("Externo"), tableNumber:z.string().max(20).optional().or(z.literal("")), serviceMode:z.string().max(40).optional().or(z.literal(""))
 });
 async function sheetRequest(range:string,method:string,body?:unknown){
- const id=env("MENU_SPREADSHEET_ID"), url=`${GATEWAY}/spreadsheets/${id}/values/${encodeURIComponent(range)}`;
+ const id=env("MENU_SPREADSHEET_ID"), url=`${GATEWAY}/spreadsheets/${id}/values/${range}`;
  const suffix=method==="POST"?":append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS":method==="PUT"?"?valueInputOption=USER_ENTERED":"";
  return fetch(url+suffix,{method,headers:{Authorization:`Bearer ${env("LOVABLE_API_KEY")}`,"X-Connection-Api-Key":env("GOOGLE_SHEETS_API_KEY"),"Content-Type":"application/json"},...(body?{body:JSON.stringify(body)}:{})});
 }
