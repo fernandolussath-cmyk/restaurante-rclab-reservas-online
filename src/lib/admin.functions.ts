@@ -258,3 +258,66 @@ export const adminUpdateOrderStatus=createServerFn({method:"POST"}).inputValidat
  if(!res.ok){const details=await res.text().catch(()=>"");throw new Error("Não foi possível actualizar o estado do pedido (HTTP "+res.status+"): "+details.slice(0,400));}
  return {ok:true};
 });
+
+
+const adminModuleSchema=z.enum(["team","coupons","plans","account","settings","cashClosings"]);
+type AdminModule=z.infer<typeof adminModuleSchema>;
+const ADMIN_MODULES:Record<AdminModule,{sheet:string;headers:string[]}> = {
+ team:{sheet:"Equipe",headers:["Nome","Função","Telefone","Email","Turno","Estado"]},
+ coupons:{sheet:"Cupons",headers:["Código","Tipo de desconto","Valor","Validade","Limite de usos","Usos","Estado"]},
+ plans:{sheet:"Planos",headers:["Plano","Descrição","Preço (Kz)","Duração","Estado"]},
+ account:{sheet:"ContaCorrente",headers:["Data","Movimento","Descrição","Referência","Valor (Kz)","Estado"]},
+ settings:{sheet:"Configuracoes",headers:["Parâmetro","Valor","Descrição"]},
+ cashClosings:{sheet:"FechoCaixa",headers:["Fechado em","Pedidos pagos","Vendas (Kz)","Entradas extras (Kz)","Saídas (Kz)","Saldo final (Kz)","Observações"]},
+};
+function sheetColumn(index:number){
+ let value=index+1, column="";
+ while(value>0){const remainder=(value-1)%26;column=String.fromCharCode(65+remainder)+column;value=Math.floor((value-1)/26);}
+ return column;
+}
+async function ensureAdminModuleSheet(module:AdminModule){
+ const definition=ADMIN_MODULES[module];
+ const info=await ordersSpreadsheetInfo();
+ let sheet=info.sheets?.find(item=>item.properties?.title===definition.sheet);
+ if(!sheet){
+  const created=await ordersBatchUpdate([{addSheet:{properties:{title:definition.sheet}}}]);
+  if(!created.ok){
+   const latest=await ordersSpreadsheetInfo();
+   sheet=latest.sheets?.find(item=>item.properties?.title===definition.sheet);
+   if(!sheet){const details=await created.text().catch(()=>"");throw new Error("Não foi possível criar a folha "+definition.sheet+" (HTTP "+created.status+"): "+details.slice(0,300));}
+  }
+ }
+ const end=sheetColumn(definition.headers.length-1);
+ const headerRange=definition.sheet+"!A1:"+end+"1";
+ const headerResponse=await sheetRequest(headerRange,"GET");
+ if(!headerResponse.ok)throw new Error("Não foi possível ler a folha "+definition.sheet);
+ const headerJson=await headerResponse.json() as {values?:string[][]};
+ if(!(headerJson.values?.[0]||[]).some(value=>String(value??"").trim())){
+  const saved=await sheetRequest(headerRange,"PUT",{range:headerRange,majorDimension:"ROWS",values:[definition.headers]});
+  if(!saved.ok)throw new Error("Não foi possível preparar os cabeçalhos de "+definition.sheet);
+ }
+}
+export const adminGetModuleRows=createServerFn({method:"POST"}).inputValidator(z.object({token:z.string().min(20),module:adminModuleSchema})).handler(async({data})=>{
+ if(!(await verifySession(data.token)))throw new Error("Sessão administrativa inválida ou expirada");
+ await ensureAdminModuleSheet(data.module);
+ const definition=ADMIN_MODULES[data.module], end=sheetColumn(definition.headers.length-1);
+ const range=definition.sheet+"!A2:"+end+"1000";
+ const response=await sheetRequest(range,"GET");
+ if(!response.ok){const details=await response.text().catch(()=>"");throw new Error("Não foi possível carregar "+definition.sheet+" (HTTP "+response.status+"): "+details.slice(0,300));}
+ const json=await response.json() as {values?:string[][]};
+ return json.values||[];
+});
+export const adminSaveModuleRows=createServerFn({method:"POST"}).inputValidator(z.object({
+ token:z.string().min(20),module:adminModuleSchema,
+ values:z.array(z.array(z.union([z.string(),z.number(),z.boolean()]))).max(999),
+})).handler(async({data})=>{
+ if(!(await verifySession(data.token)))throw new Error("Sessão administrativa inválida ou expirada");
+ await ensureAdminModuleSheet(data.module);
+ const definition=ADMIN_MODULES[data.module], width=definition.headers.length, end=sheetColumn(width-1);
+ const values=data.values.slice(0,999).map(row=>Array.from({length:width},(_,index)=>row[index]??""));
+ while(values.length<999)values.push(Array.from({length:width},()=>""));
+ const range=definition.sheet+"!A2:"+end+"1000";
+ const response=await sheetRequest(range,"PUT",{range,majorDimension:"ROWS",values});
+ if(!response.ok){const details=await response.text().catch(()=>"");throw new Error("Não foi possível guardar "+definition.sheet+" (HTTP "+response.status+"): "+details.slice(0,300));}
+ return {ok:true,rows:data.values.length};
+});
