@@ -4,7 +4,9 @@ import { z } from "zod";
 import { useCart } from "@/lib/cart-store";
 import { formatKz, waLink, WHATSAPP_NUMBER } from "@/lib/whatsapp";
 import { Copy, Check, MessageCircle, Landmark, Smartphone, Hash, Bike, MapPin, ShoppingBag } from "lucide-react";
-import { KursinhaPayButton } from "@/components/site/KursinhaPayButton";\nimport { submitOrder } from "@/lib/admin.functions";\nimport { toast } from "sonner";
+import { KursinhaPayButton } from "@/components/site/KursinhaPayButton"; 
+import { submitOrder } from "@/lib/admin.functions";
+import { toast } from "sonner";
 
 const DELIVERY_FEE = 1000;
 
@@ -88,10 +90,11 @@ function CheckoutPage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function sendWhatsApp() {
+  async function sendWhatsApp() {
     if (!payload) return;
     const order = generateOrderNumber();
     setOrderNumber(order);
+    const popup = window.open('', '_blank');
     const lines = [
       `*Novo Pedido — R Club Reencontro*`,
       `📋 Nº: #${order}`,
@@ -116,8 +119,12 @@ function CheckoutPage() {
     ]
       .filter(Boolean)
       .join("\n");
-    window.open(waLink(lines), "_blank");
-    setStep("confirmado");
+    try {
+      await submitOrder({data:{orderNumber:order,name:payload.nome,phone:payload.telefone,email:payload.email||"",type:payload.tipo,date:payload.data,time:payload.hora,address:payload.endereco||"",location:payload.localizacao||"",notes:payload.observacoes||"",items:items.map(i=>`${i.quantity}x ${i.name} (${formatKz(i.price)})`).join("; "),subtotal,fee:deliveryFee,total,status:"Recebido"}});
+      if(popup) popup.location.href=waLink(lines); else window.location.href=waLink(lines);
+      clear();
+      setStep("confirmado");
+    } catch(error) { popup?.close(); toast.error(error instanceof Error?error.message:"Falha ao registar pedido."); }
   }
 
   return (
