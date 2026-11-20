@@ -139,28 +139,24 @@ const orderSchema = z.object({
   origin:z.enum(["Interno","Externo"]).default("Externo"), tableNumber:z.string().max(20).optional().or(z.literal("")), serviceMode:z.string().max(40).optional().or(z.literal(""))
 });
 async function sheetRequest(range:string,method:string,body?:unknown){
- const id=env("MENU_SPREADSHEET_ID"), url=`${GATEWAY}/spreadsheets/${id}/values/${range}`;
+ const id=env("MENU_SPREADSHEET_ID");
+ const encodedRange=encodeURIComponent(range);
+ const url=GATEWAY+"/spreadsheets/"+id+"/values/"+encodedRange;
  const suffix=method==="POST"?":append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS":method==="PUT"?"?valueInputOption=USER_ENTERED":"";
- return fetch(url+suffix,{method,headers:{Authorization:`Bearer ${env("LOVABLE_API_KEY")}`,"X-Connection-Api-Key":env("GOOGLE_SHEETS_API_KEY"),"Content-Type":"application/json"},...(body?{body:JSON.stringify(body)}:{})});
+ return fetch(url+suffix,{method,headers:{Authorization:"Bearer "+env("LOVABLE_API_KEY"),"X-Connection-Api-Key":env("GOOGLE_SHEETS_API_KEY"),"Content-Type":"application/json"},...(body?{body:JSON.stringify(body)}:{})});
 }
 export const submitOrder = createServerFn({method:"POST"}).inputValidator(orderSchema).handler(async({data})=>{
  const values=[data.orderNumber,data.name||"",data.phone||"",data.email||"",data.type,data.date||"",data.time||"",data.address||"",data.location||"",data.notes||"",data.items,data.subtotal,data.fee,data.total,data.status||"Recebido",new Date().toISOString(),data.origin,data.tableNumber||"",data.serviceMode||""];
- // Read and write to a concrete row instead of using the connector :append endpoint.
- const current=await sheetRequest("Orders!A1:S1000","GET");
- if(!current.ok){const details=await current.text().catch(()=>"");throw new Error("Não foi possível consultar a folha Orders (HTTP "+current.status+"): "+details.slice(0,240));}
- const json=await current.json() as {values?:string[][]};
- const rows=json.values||[];
- const lastIndex=rows.reduce((last,row,index)=>row.some(cell=>String(cell??"").trim()!=="")?index:last,-1);
- const rowNumber=lastIndex+2;
- const range="Orders!A"+rowNumber+":S"+rowNumber;
- const saved=await sheetRequest(range,"PUT",{range,majorDimension:"ROWS",values:[values]});
- if(!saved.ok){const details=await saved.text().catch(()=>"");console.error("[orders] write failed",saved.status,details.slice(0,500));throw new Error("A folha Orders rejeitou a gravação (HTTP "+saved.status+"): "+details.slice(0,240));}
- return {ok:true,row:rowNumber};
+ const range="Orders!A:S";
+ const body={range,majorDimension:"ROWS",values:[values]};
+ const saved=await sheetRequest(range,"POST",body);
+ if(!saved.ok){const details=await saved.text().catch(()=> "");console.error("[orders] append failed",saved.status,details.slice(0,500));throw new Error("Não foi possível registar o pedido (HTTP "+saved.status+"): "+details.slice(0,240));}
+ return {ok:true};
 });
 export const adminGetOrders=createServerFn({method:"POST"}).inputValidator(z.object({token:z.string().min(20)})).handler(async({data})=>{
  if(!(await verifySession(data.token)))throw new Error("Sessão administrativa inválida ou expirada");
- const res=await fetch(`${GATEWAY}/spreadsheets/${env("MENU_SPREADSHEET_ID")}/values/Orders!A1:S1000`,{headers:{Authorization:`Bearer ${env("LOVABLE_API_KEY")}`,"X-Connection-Api-Key":env("GOOGLE_SHEETS_API_KEY")}});
- if(!res.ok){const details=await res.text().catch(()=>"");throw new Error("Não foi possível carregar pedidos (HTTP "+res.status+"): "+details.slice(0,240));}
+ const res=await sheetRequest("Orders!A1:S1000","GET");
+ if(!res.ok){const details=await res.text().catch(()=> "");throw new Error("Não foi possível carregar pedidos (HTTP "+res.status+"): "+details.slice(0,240));}
  const json=await res.json() as {values?:string[][]};return json.values||[];
 });
 export const adminUpdateOrderStatus=createServerFn({method:"POST"}).inputValidator(z.object({token:z.string().min(20),row:z.number().int().min(1),status:z.enum(["Recebido","Em preparação","Pronto","Entregue","Cancelado"])})).handler(async({data})=>{
