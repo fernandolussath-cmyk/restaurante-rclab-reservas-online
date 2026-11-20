@@ -130,7 +130,7 @@ function AdminPage() {
 
   const sections: {title:string;items:[Tab,string][]}[] = [
     {title:"Principal",items:[["dashboard","Dashboard"],["pedidos","Pedidos"]]},
-    {title:"Cardápio",items:[["categorias","Categorias"],["produtos","Produtos"],["menu","Cardápios"]]},
+    {title:"Cardápio",items:[["categorias","Categorias"],["produtos","Produtos"],["menu","Cardápios"],["eventos","Eventos"],["anuncios","Anúncios"],["recreacao","Recreação"]]},
     {title:"Operacional",items:[["qr","QR Mesas"],["equipa","Equipe"]]},
     {title:"Marketing",items:[["clientes","Clientes"],["fidelidade","Fidelidade"],["cupons","Cupons"]]},
     {title:"Dados",items:[["relatorios","Relatórios"],["exportacoes","Exportações"]]},
@@ -148,7 +148,7 @@ function AdminPage() {
       <div className="flex min-h-[calc(100vh-64px)]">
         <aside className="hidden w-64 shrink-0 overflow-y-auto border-r bg-white p-3 md:block">
           {sections.map(group=><div key={group.title} className="mb-5"><p className="mb-2 px-3 text-xs font-bold uppercase tracking-wider text-slate-400">{group.title}</p>{group.items.map(([id,label])=><button key={id} onClick={()=>setTab(id)} className={`mb-1 w-full rounded-xl px-3 py-3 text-left text-sm font-medium ${tab===id?"bg-orange-500 text-white":"text-slate-700 hover:bg-slate-100"}`}>{label}</button>)}</div>)}
-          <button onClick={()=>setTab("eventos")} className="w-full rounded-lg px-3 py-2 text-left text-sm">Eventos</button><button onClick={()=>setTab("anuncios")} className="w-full rounded-lg px-3 py-2 text-left text-sm">Anúncios</button><button onClick={()=>setTab("recreacao")} className="w-full rounded-lg px-3 py-2 text-left text-sm">Recreação</button>
+
         </aside>
         <div className="sticky top-[60px] z-20 flex gap-2 overflow-x-auto border-b bg-white p-2 md:hidden">{sections.flatMap(group=>group.items).map(([id,label])=><button key={id} onClick={()=>setTab(id)} className={`shrink-0 rounded-full px-3 py-2 text-xs font-semibold ${tab===id?"bg-orange-500 text-white":"bg-slate-100 text-slate-700"}`}>{label}</button>)}</div>
         <main className="min-w-0 flex-1 px-4 py-6">
