@@ -58,6 +58,9 @@ function CheckoutPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [tipo, setTipo] = useState<"Restaurante" | "Take Away" | "Recreação" | "Entrega ao Domicílio">("Restaurante");
   const [orderNumber, setOrderNumber] = useState<string>("");
+  const [sending, setSending] = useState(false);
+  const [confirmationMethod, setConfirmationMethod] = useState<"admin" | "whatsapp" | "table" | null>(null);
+  const [sendError, setSendError] = useState("");
   const deliveryFee = (payload?.tipo ?? tipo) === "Entrega ao Domicílio" ? DELIVERY_FEE : 0;
   const total = subtotal + deliveryFee;
 
@@ -76,14 +79,27 @@ function CheckoutPage() {
   }
 
   async function sendInternalOrder() {
-    if (!tableNumber || items.length===0) return;
-    const order=generateOrderNumber();
+    if (!tableNumber || items.length === 0 || sending) return;
+    setSending(true); setSendError("");
+    const order = generateOrderNumber();
     try {
-      await submitOrder({data:{orderNumber:order,name:"",phone:"",email:"",type:"Restaurante",date:"",time:"",address:"",location:"",notes:"",items:items.map(i=>i.quantity+"x "+i.name+" ("+formatKz(i.price)+")").join("; "),subtotal,fee:0,total:subtotal,status:"Recebido",origin:"Interno",tableNumber,serviceMode:"Consumo no restaurante"}});
-      setOrderNumber(order);
-      clear();
-      setStep("confirmado");
-    } catch(error) { toast.error(error instanceof Error?error.message:"Não foi possível enviar o pedido."); }
+      const result = await submitOrder({data:{orderNumber:order,name:"",phone:"",email:"",type:"Restaurante",date:"",time:"",address:"",location:"",notes:"",items:items.map(i=>i.quantity+"x "+i.name+" ("+formatKz(i.price)+")").join("; "),subtotal,fee:0,total:subtotal,status:"Recebido",origin:"Interno",tableNumber,serviceMode:"Consumo no restaurante"}});
+      if (!result?.ok) throw new Error("O servidor não confirmou o registo do pedido.");
+      setOrderNumber(order); setConfirmationMethod("table"); clear(); setStep("confirmado");
+    } catch(error) { const message=error instanceof Error?error.message:"Não foi possível registar o pedido."; setSendError(message); toast.error(message); }
+    finally { setSending(false); }
+  }
+
+  async function sendAdminOrder() {
+    if (!payload || items.length === 0 || sending) return;
+    setSending(true); setSendError("");
+    const order = generateOrderNumber();
+    try {
+      const result = await submitOrder({data:{orderNumber:order,name:payload.nome,phone:payload.telefone,email:payload.email||"",type:payload.tipo,date:payload.data,time:payload.hora,address:payload.endereco||"",location:payload.localizacao||"",notes:payload.observacoes||"",items:items.map(i=>i.quantity+"x "+i.name+" ("+formatKz(i.price)+")").join("; "),subtotal,fee:deliveryFee,total,status:"Recebido",origin:"Externo",tableNumber:"",serviceMode:payload.tipo}});
+      if (!result?.ok) throw new Error("O servidor não confirmou o registo do pedido.");
+      setOrderNumber(order); setConfirmationMethod("admin"); clear(); setStep("confirmado");
+    } catch(error) { const message=error instanceof Error?error.message:"Não foi possível enviar o pedido para a administração."; setSendError(message); toast.error(message); }
+    finally { setSending(false); }
   }
 
   function submitForm(e: React.FormEvent<HTMLFormElement>) {
@@ -102,41 +118,33 @@ function CheckoutPage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  async function sendWhatsApp() {
-    if (!payload) return;
+  function sendWhatsApp() {
+    if (!payload || items.length === 0 || sending) return;
+    setSendError("");
     const order = generateOrderNumber();
-    setOrderNumber(order);
-    const popup = window.open('', '_blank');
     const lines = [
-      `*Novo Pedido — R Club Reencontro*`,
-      `📋 Nº: #${order}`,
-      ``,
-      `👤 ${payload.nome}`,
-      `📞 ${payload.telefone}`,
-      payload.email ? `✉️ ${payload.email}` : "",
-      `🍽️ Tipo: ${payload.tipo}`,
-      `📅 ${payload.data}  🕐 ${payload.hora}`,
-      payload.tipo === "Entrega ao Domicílio" && payload.endereco ? `📍 Endereço: ${payload.endereco}` : "",
-      payload.tipo === "Entrega ao Domicílio" && payload.localizacao ? `🗺️ Localização: ${payload.localizacao}` : "",
-      ``,
-      `*Produtos:*`,
-      ...items.map((i) => `• ${i.quantity}x ${i.name} — ${formatKz(i.price * i.quantity)}`),
-      ``,
-      `Subtotal: ${formatKz(subtotal)}`,
-      deliveryFee > 0 ? `Taxa de entrega: ${formatKz(deliveryFee)}` : "",
-      `*Total: ${formatKz(total)}*`,
-      payload.observacoes ? `\n📝 Observações: ${payload.observacoes}` : "",
-      ``,
-      `📎 Vou anexar o comprovativo de pagamento a seguir.`,
-    ]
-      .filter(Boolean)
-      .join("\n");
-    try {
-      await submitOrder({data:{orderNumber:order,name:payload.nome,phone:payload.telefone,email:payload.email||"",type:payload.tipo,date:payload.data,time:payload.hora,address:payload.endereco||"",location:payload.localizacao||"",notes:payload.observacoes||"",items:items.map(i=>`${i.quantity}x ${i.name} (${formatKz(i.price)})`).join("; "),subtotal,fee:deliveryFee,total,status:"Recebido",origin:"Externo",tableNumber:"",serviceMode:payload.tipo}});
-      if(popup) popup.location.href=waLink(lines); else window.location.href=waLink(lines);
-      clear();
-      setStep("confirmado");
-    } catch(error) { popup?.close(); toast.error(error instanceof Error?error.message:"Falha ao registar pedido."); }
+      "*Novo Pedido — R Club Reencontro*",
+      "📋 Nº: #"+order,
+      "👤 "+payload.nome,
+      "📞 "+payload.telefone,
+      payload.email ? "✉️ "+payload.email : "",
+      "🍽️ Tipo: "+payload.tipo,
+      "📅 "+payload.data+"  🕐 "+payload.hora,
+      payload.tipo === "Entrega ao Domicílio" && payload.endereco ? "📍 Endereço: "+payload.endereco : "",
+      payload.tipo === "Entrega ao Domicílio" && payload.localizacao ? "🗺️ Localização: "+payload.localizacao : "",
+      "", "*Produtos:*",
+      ...items.map(i => "• "+i.quantity+"x "+i.name+" — "+formatKz(i.price * i.quantity)),
+      "", "Subtotal: "+formatKz(subtotal),
+      deliveryFee > 0 ? "Taxa de entrega: "+formatKz(deliveryFee) : "",
+      "*Total: "+formatKz(total)+"*",
+      payload.observacoes ? "📝 Observações: "+payload.observacoes : "",
+      "", "Vou anexar o comprovativo de pagamento, se aplicável."
+    ].filter(Boolean).join("\n");
+    setOrderNumber(order); setConfirmationMethod("whatsapp");
+    const url = waLink(lines);
+    const popup = window.open(url, "_blank");
+    if (!popup) window.location.href = url;
+    clear(); setStep("confirmado");
   }
 
   return (
@@ -148,7 +156,7 @@ function CheckoutPage() {
           <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_360px]">
             <section className="space-y-4 rounded-2xl border bg-card p-6">
               <div className="rounded-xl bg-primary/10 p-4"><p className="text-sm text-muted-foreground">Pedido interno</p><h2 className="text-2xl font-bold text-primary">Mesa {tableNumber}</h2><p className="mt-1 text-sm">Não precisamos dos seus dados pessoais. O pedido será enviado diretamente à equipa do restaurante.</p></div>
-              <button type="button" onClick={sendInternalOrder} className="w-full rounded-full bg-primary py-4 font-semibold text-white">Enviar pedido da Mesa {tableNumber}</button>
+              <button type="button" onClick={sendInternalOrder} disabled={sending} className="w-full rounded-full bg-primary py-4 font-semibold text-white disabled:opacity-60">{sending ? "A enviar pedido..." : "Enviar pedido da Mesa "+tableNumber}</button>{sendError && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{sendError}</p>}
               <a href={"/menu?mesa="+encodeURIComponent(tableNumber)} className="block text-center text-sm text-primary underline">Voltar ao menu</a>
             </section>
             <Summary items={items} subtotal={subtotal} deliveryFee={0} total={subtotal}/>
@@ -264,12 +272,13 @@ function CheckoutPage() {
                 ]}
               />
 
-              <button
-                onClick={sendWhatsApp}
-                className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-[#25D366] py-4 text-base font-semibold text-white shadow-lg transition hover:brightness-110"
-              >
+              <button type="button" onClick={sendAdminOrder} disabled={sending} className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-primary py-4 text-base font-semibold text-white shadow-lg disabled:opacity-60">
+                {sending ? "A registar pedido..." : "Enviar pedido para o painel do restaurante"}
+              </button>
+              <button type="button" onClick={sendWhatsApp} disabled={sending} className="flex w-full items-center justify-center gap-2 rounded-full bg-[#25D366] py-4 text-base font-semibold text-white shadow-lg disabled:opacity-60">
                 <MessageCircle className="h-5 w-5" /> Enviar pedido via WhatsApp
               </button>
+              {sendError && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{sendError}</p>}
               <p className="text-center text-xs text-muted-foreground">
                 Enviaremos para +{WHATSAPP_NUMBER}. Não se esqueça de anexar o comprovativo no chat.
               </p>
@@ -288,12 +297,12 @@ function CheckoutPage() {
             </div>
             <h2 className="mt-4 font-display text-3xl">Pedido enviado!</h2>
             <p className="mt-2 text-muted-foreground">
-              {tableNumber ? "O pedido da Mesa "+tableNumber+" foi enviado diretamente à equipa do restaurante." : "Obrigado, "+(payload?.nome||"cliente")+". O seu pedido #"+orderNumber+" foi registado e encaminhado para confirmação pelo WhatsApp."}
+              {confirmationMethod === "table" ? "O pedido da Mesa "+tableNumber+" foi registado e enviado para o painel da administração." : confirmationMethod === "admin" ? "O seu pedido #"+orderNumber+" foi registado diretamente no painel da administração." : "O WhatsApp foi aberto com o pedido #"+orderNumber+" pronto para enviar à equipa do restaurante."}
             </p>
             <div className="mt-6 rounded-lg bg-gold/10 p-4 text-left text-sm text-primary">
               <p className="font-semibold">Próximos passos:</p>
               <ol className="mt-2 list-decimal space-y-1 pl-4">
-                {tableNumber ? <li>A equipa do restaurante recebeu o pedido e irá prepará-lo.</li> : <><li>Abra o WhatsApp e envie a mensagem pré-preenchida.</li><li>Anexe o comprovativo de pagamento no mesmo chat, se aplicável.</li><li>Aguarde a confirmação da nossa equipa.</li></>}
+                {confirmationMethod === "table" ? <li>A administração recebeu o pedido da Mesa {tableNumber}.</li> : confirmationMethod === "admin" ? <li>A administração recebeu o pedido e poderá atualizar o seu estado no painel.</li> : <><li>Confirme o envio da mensagem no WhatsApp.</li><li>Anexe o comprovativo no chat, se aplicável.</li></>}
               </ol>
             </div>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
