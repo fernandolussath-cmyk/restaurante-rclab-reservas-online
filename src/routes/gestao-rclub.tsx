@@ -39,6 +39,7 @@ function AdminPage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [expandedSections, setExpandedSections] = useState<string[]>(["Principal"]);
   const [saving, setSaving] = useState(false);
+  const [tableCount, setTableCount] = useState(10);
   const queryClient = useQueryClient();
 
   useEffect(() => { setToken(window.sessionStorage.getItem("rclub_admin_token") || ""); }, []);
@@ -194,6 +195,30 @@ function AdminPage() {
           {tab==="eventos"&&<EventEditor rows={eventRows} setRows={setEventRows} token={token}/>}
           {tab==="anuncios"&&<AnnouncementEditor rows={announcementRows} setRows={setAnnouncementRows}/>}
           {tab==="recreacao"&&<RecreationEditor rows={recreationRows} setRows={setRecreationRows} token={token}/>}
+          {tab==="qr"&&<section className="space-y-5">
+            <div className="rounded-2xl border bg-white p-5">
+              <h3 className="text-lg font-bold">Gerar QR Codes das mesas</h3>
+              <p className="mt-1 text-sm text-slate-600">Cada código abre diretamente o menu e identifica automaticamente a mesa do cliente.</p>
+              <div className="mt-4 flex flex-wrap items-end gap-3">
+                <label className="text-sm font-medium">Quantidade de mesas
+                  <input type="number" min={1} max={100} value={tableCount} onChange={e=>setTableCount(Math.max(1,Math.min(100,Number(e.target.value)||1)))} className="mt-1 block w-36 rounded-lg border px-3 py-2"/>
+                </label>
+                <button type="button" onClick={()=>window.print()} className="rounded-lg bg-emerald-900 px-4 py-2 font-semibold text-white">Imprimir / Guardar PDF</button>
+              </div>
+            </div>
+            <div id="rclub-table-qrs" className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+              {Array.from({length:tableCount},(_,i)=>i+1).map(n=>{
+                const table=String(n).padStart(2,"0");
+                const url=typeof window!=="undefined"?window.location.origin+"/menu?mesa="+table:"/menu?mesa="+table;
+                const qr="https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=12&data="+encodeURIComponent(url);
+                return <article key={table} className="table-qr-card rounded-xl border bg-white p-3 text-center">
+                  <img src={qr} alt={"QR Code Mesa "+table} className="mx-auto aspect-square w-full max-w-44 object-contain"/>
+                  <h4 className="mt-2 text-lg font-bold">Mesa {table}</h4>
+                  <p className="break-all text-[10px] text-slate-500">{url}</p>
+                </article>;
+              })}
+            </div>
+          </section>}
           {tab!=="dashboard"&&tab!=="pedidos"&&tab!=="menu"&&tab!=="eventos"&&tab!=="anuncios"&&tab!=="recreacao"&&tab!=="categorias"&&tab!=="produtos"&&<div className="rounded-2xl border bg-white p-6"><h3 className="text-lg font-semibold">{labels[tab]}</h3><p className="mt-2 text-slate-600">Módulo disponível na navegação. A funcionalidade específica será implementada progressivamente.</p></div>}
         </main>
       </div>
