@@ -158,10 +158,7 @@ function CheckoutPage() {
           <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_360px]">
             <form onSubmit={submitForm} className="grid gap-4 rounded-2xl border bg-card p-6">
               <F label="Nome Completo" name="nome" error={errors.nome} />
-              <div className="grid gap-4 sm:grid-cols-2">
-                <F label="Telefone" name="telefone" type="tel" error={errors.telefone} />
-                <F label="Email (opcional)" name="email" type="email" error={errors.email} />
-              </div>
+              <F label="WhatsApp / Número de telefone" name="telefone" type="tel" error={errors.telefone} />
               <div>
                 <label className="text-sm font-medium">Tipo de Pedido</label>
                 <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
