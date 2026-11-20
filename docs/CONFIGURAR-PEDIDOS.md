@@ -28,7 +28,7 @@ Na linha 1, crie estes cabeçalhos, pela mesma ordem:
 
 ## 2. Estados utilizados
 
-- Recebido
+- Aguardando envio (pedidos iniciados no checkout)\n- Recebido
 - Confirmado
 - Em preparação
 - Pronto
@@ -37,7 +37,7 @@ Na linha 1, crie estes cabeçalhos, pela mesma ordem:
 
 ## 3. Como entram os pedidos
 
-- **Website:** depois de o cliente clicar em “Enviar pedido via WhatsApp” no checkout, a aplicação tenta guardar o pedido na folha e abre a mensagem preparada para o WhatsApp. Se a gravação falhar, o cliente recebe um aviso.
+- **Website:** depois de o cliente clicar em “Enviar pedido via WhatsApp” no checkout, a aplicação guarda o pedido com estado «Aguardando envio» e abre a mensagem preparada para o WhatsApp. A equipa muda o estado para «Recebido» depois de ver a mensagem no chat. Se a gravação falhar, o cliente recebe um aviso.
 - **WhatsApp:** a equipa regista manualmente no painel os pedidos que chegaram por conversa. O painel não lê automaticamente as mensagens do WhatsApp.
 
 ## 4. Permissões e ambiente
