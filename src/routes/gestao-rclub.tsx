@@ -297,7 +297,7 @@ function DashboardPanel({ token }: { token: string }) {
         <button type="button" onClick={() => orders.refetch()} className="rounded-lg border bg-white px-3 py-2 text-sm"><RefreshCw size={15} className="mr-2 inline" />Actualizar</button>
       </div>
       {orders.isError && <p role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">Não foi possível carregar os pedidos. Verifique a folha Pedidos no Google Sheets.</p>}
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         {metrics.map((metric) => (
           <article key={metric.label} className="rounded-xl border bg-white p-4 shadow-sm">
             <p className="text-sm text-slate-500">{metric.label}</p>
