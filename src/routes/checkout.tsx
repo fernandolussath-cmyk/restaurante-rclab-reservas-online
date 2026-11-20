@@ -144,7 +144,7 @@ function CheckoutPage() {
     const url = waLink(lines);
     const popup = window.open(url, "_blank");
     if (!popup) window.location.href = url;
-    clear(); setStep("confirmado");
+    setStep("confirmado");
   }
 
   return (
@@ -295,14 +295,14 @@ function CheckoutPage() {
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-green-100 text-green-600">
               <Check className="h-8 w-8" />
             </div>
-            <h2 className="mt-4 font-display text-3xl">Pedido enviado!</h2>
+            <h2 className="mt-4 font-display text-3xl">{confirmationMethod === "whatsapp" ? "Pedido pronto para enviar" : "Pedido enviado com sucesso!"}</h2>
             <p className="mt-2 text-muted-foreground">
-              {confirmationMethod === "table" ? "O pedido da Mesa "+tableNumber+" foi registado e enviado para o painel da administração." : confirmationMethod === "admin" ? "O seu pedido #"+orderNumber+" foi registado diretamente no painel da administração." : "O WhatsApp foi aberto com o pedido #"+orderNumber+" pronto para enviar à equipa do restaurante."}
+              {confirmationMethod === "table" ? "O pedido da Mesa "+tableNumber+" foi registado e enviado para o painel da administração." : confirmationMethod === "admin" ? "O seu pedido #"+orderNumber+" foi registado diretamente no painel da administração." : "O WhatsApp foi aberto com o pedido #"+orderNumber+" preenchido. Confirme o envio dentro do WhatsApp para a equipa receber o pedido."}
             </p>
             <div className="mt-6 rounded-lg bg-gold/10 p-4 text-left text-sm text-primary">
               <p className="font-semibold">Próximos passos:</p>
               <ol className="mt-2 list-decimal space-y-1 pl-4">
-                {confirmationMethod === "table" ? <li>A administração recebeu o pedido da Mesa {tableNumber}.</li> : confirmationMethod === "admin" ? <li>A administração recebeu o pedido e poderá atualizar o seu estado no painel.</li> : <><li>Confirme o envio da mensagem no WhatsApp.</li><li>Anexe o comprovativo no chat, se aplicável.</li></>}
+                {confirmationMethod === "table" ? <li>A administração recebeu o pedido da Mesa {tableNumber}.</li> : confirmationMethod === "admin" ? <li>A administração recebeu o pedido e poderá atualizar o seu estado no painel.</li> : <><li>Toque em Enviar dentro do WhatsApp para a equipa receber o pedido.</li><li>Anexe o comprovativo no chat, se aplicável.</li></>}
               </ol>
             </div>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
