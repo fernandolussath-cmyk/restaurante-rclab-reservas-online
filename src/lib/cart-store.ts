@@ -49,23 +49,7 @@ export const useCart = create<CartState>()(
     }),
     {
       name: "rclub-cart",
-      storage: createJSONStorage(() => ({
-        getItem: (name) => {
-          const table = new URLSearchParams(window.location.search).get("mesa");
-          const scope = table ? "mesa-" + table : "externo";
-          return localStorage.getItem(name + ":" + scope);
-        },
-        setItem: (name, value) => {
-          const table = new URLSearchParams(window.location.search).get("mesa");
-          const scope = table ? "mesa-" + table : "externo";
-          localStorage.setItem(name + ":" + scope, value);
-        },
-        removeItem: (name) => {
-          const table = new URLSearchParams(window.location.search).get("mesa");
-          const scope = table ? "mesa-" + table : "externo";
-          localStorage.removeItem(name + ":" + scope);
-        },
-      })),
+      storage: createJSONStorage(() => localStorage),,
     },
   ),
 );
