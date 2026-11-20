@@ -139,34 +139,107 @@ const orderSchema = z.object({
   origin:z.enum(["Interno","Externo"]).default("Externo"), tableNumber:z.string().max(20).optional().or(z.literal("")), serviceMode:z.string().max(40).optional().or(z.literal(""))
 });
 async function sheetRequest(range:string,method:string,body?:unknown){
- const id=env("MENU_SPREADSHEET_ID"), url=`${GATEWAY}/spreadsheets/${id}/values/${range}`;
- const suffix=method==="POST"?":append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS":method==="PUT"?"?valueInputOption=USER_ENTERED":"";
- return fetch(url+suffix,{method,headers:{Authorization:`Bearer ${env("LOVABLE_API_KEY")}`,"X-Connection-Api-Key":env("GOOGLE_SHEETS_API_KEY"),"Content-Type":"application/json"},...(body?{body:JSON.stringify(body)}:{})});
+ const id=env("MENU_SPREADSHEET_ID"), url=\`\${GATEWAY}/spreadsheets/\${id}/values/\${range}\`;
+ const suffix=method==="POST"?":append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS&includeValuesInResponse=true":method==="PUT"?"?valueInputOption=USER_ENTERED":"";
+ return fetch(url+suffix,{method,headers:{Authorization:\`Bearer \${env("LOVABLE_API_KEY")}\`,"X-Connection-Api-Key":env("GOOGLE_SHEETS_API_KEY"),"Content-Type":"application/json"},...(body?{body:JSON.stringify(body)}:{})});
 }
+
+const ORDER_HEADERS = [
+ "Nº Pedido","Nome","Telefone","Email","Tipo","Data","Hora","Endereço",
+ "Localização","Observações","Itens","Subtotal","Taxa","Total","Estado",
+ "Criado em","Origem","Mesa","Modalidade"
+];
+
+type OrdersSheetInfo = { properties?: { sheetId?: number; title?: string } };
+type SpreadsheetInfo = { sheets?: OrdersSheetInfo[] };
+
+async function ordersSpreadsheetInfo():Promise<SpreadsheetInfo>{
+ const id=env("MENU_SPREADSHEET_ID");
+ const res=await fetch(\`\${GATEWAY}/spreadsheets/\${id}\`,{
+  headers:{Authorization:\`Bearer \${env("LOVABLE_API_KEY")}\`,"X-Connection-Api-Key":env("GOOGLE_SHEETS_API_KEY")}
+ });
+ if(!res.ok){const details=await res.text().catch(()=>"");throw new Error("Não foi possível verificar a planilha de pedidos (HTTP "+res.status+"): "+details.slice(0,400));}
+ return await res.json() as SpreadsheetInfo;
+}
+
+async function ordersBatchUpdate(requests:unknown[]){
+ const id=env("MENU_SPREADSHEET_ID");
+ return fetch(\`\${GATEWAY}/spreadsheets/\${id}:batchUpdate\`,{
+  method:"POST",
+  headers:{Authorization:\`Bearer \${env("LOVABLE_API_KEY")}\`,"X-Connection-Api-Key":env("GOOGLE_SHEETS_API_KEY"),"Content-Type":"application/json"},
+  body:JSON.stringify({requests})
+ });
+}
+
+async function ensureOrdersSheetInternal(){
+ let info=await ordersSpreadsheetInfo();
+ let sheet=info.sheets?.find(item=>item.properties?.title==="Orders");
+ if(!sheet){
+  const created=await ordersBatchUpdate([{addSheet:{properties:{title:"Orders"}}}]);
+  if(!created.ok){
+   // Another request may have created the tab at the same time. Recheck before failing.
+   info=await ordersSpreadsheetInfo();
+   sheet=info.sheets?.find(item=>item.properties?.title==="Orders");
+   if(!sheet){const details=await created.text().catch(()=>"");throw new Error("Não foi possível criar automaticamente a aba Orders (HTTP "+created.status+"): "+details.slice(0,400));}
+  }else{
+   info=await ordersSpreadsheetInfo();
+   sheet=info.sheets?.find(item=>item.properties?.title==="Orders");
+  }
+ }
+ if(!sheet || sheet.properties?.sheetId==null)throw new Error("A aba Orders não foi encontrada na planilha depois da verificação.");
+ const headerRead=await sheetRequest("Orders!A1:S1","GET");
+ if(!headerRead.ok){const details=await headerRead.text().catch(()=>"");throw new Error("Não foi possível verificar os cabeçalhos de Orders (HTTP "+headerRead.status+"): "+details.slice(0,400));}
+ const headerJson=await headerRead.json() as {values?:string[][]};
+ const firstRow=headerJson.values?.[0]||[];
+ const firstCell=String(firstRow[0]??"").trim().toLowerCase();
+ const secondCell=String(firstRow[1]??"").trim().toLowerCase();
+ const hasHeader=/(pedido|order|numero|número|nº)/.test(firstCell)&&/(nome|name|cliente)/.test(secondCell);
+ if(!hasHeader){
+  if(firstRow.some(cell=>String(cell??"").trim()!=="")){
+   // Preserve older orders that may already occupy row 1 by inserting a header row above them.
+   const inserted=await ordersBatchUpdate([{insertDimension:{range:{sheetId:sheet.properties.sheetId,dimension:"ROWS",startIndex:0,endIndex:1},inheritFromBefore:false}}]);
+   if(!inserted.ok){const details=await inserted.text().catch(()=>"");throw new Error("Não foi possível preparar a primeira linha da folha Orders (HTTP "+inserted.status+"): "+details.slice(0,400));}
+  }
+  const range="Orders!A1:S1";
+  const headerSaved=await sheetRequest(range,"PUT",{range,majorDimension:"ROWS",values:[ORDER_HEADERS]});
+  if(!headerSaved.ok){const details=await headerSaved.text().catch(()=>"");throw new Error("Não foi possível criar os cabeçalhos da folha Orders (HTTP "+headerSaved.status+"): "+details.slice(0,400));}
+ }
+}
+
+let ordersSheetReady:Promise<void>|undefined;
+function ensureOrdersSheet(){
+ if(!ordersSheetReady){
+  ordersSheetReady=ensureOrdersSheetInternal().catch(error=>{ordersSheetReady=undefined;throw error;});
+ }
+ return ordersSheetReady;
+}
+
 export const submitOrder = createServerFn({method:"POST"}).inputValidator(orderSchema).handler(async({data})=>{
+ await ensureOrdersSheet();
  const values=[data.orderNumber,data.name||"",data.phone||"",data.email||"",data.type,data.date||"",data.time||"",data.address||"",data.location||"",data.notes||"",data.items,data.subtotal,data.fee,data.total,data.status||"Recebido",new Date().toISOString(),data.origin,data.tableNumber||"",data.serviceMode||""];
- // Read and write to a concrete row instead of using the connector :append endpoint.
- const current=await sheetRequest("Orders!A1:S1000","GET");
- if(!current.ok){const details=await current.text().catch(()=>"");throw new Error("Não foi possível consultar a folha Orders (HTTP "+current.status+"): "+details.slice(0,240));}
- const json=await current.json() as {values?:string[][]};
- const rows=json.values||[];
- const lastIndex=rows.reduce((last,row,index)=>row.some(cell=>String(cell??"").trim()!=="")?index:last,-1);
- const rowNumber=lastIndex+2;
- const range="Orders!A"+rowNumber+":S"+rowNumber;
- const saved=await sheetRequest(range,"PUT",{range,majorDimension:"ROWS",values:[values]});
- if(!saved.ok){const details=await saved.text().catch(()=>"");console.error("[orders] write failed",saved.status,details.slice(0,500));throw new Error("A folha Orders rejeitou a gravação (HTTP "+saved.status+"): "+details.slice(0,240));}
- return {ok:true,row:rowNumber};
+ // Append is atomic at the Sheets API level and avoids two customers writing over the same calculated row.
+ const range="Orders!A:S";
+ const saved=await sheetRequest(range,"POST",{range,majorDimension:"ROWS",values:[values]});
+ if(!saved.ok){const details=await saved.text().catch(()=>"");console.error("[orders] append failed",saved.status,details.slice(0,600));throw new Error("O Google Sheets não aceitou o pedido (HTTP "+saved.status+"): "+details.slice(0,400));}
+ const result=await saved.json().catch(()=>null) as {updates?:{updatedRows?:number;updatedRange?:string}}|null;
+ const updatedRows=Number(result?.updates?.updatedRows||0);
+ if(updatedRows<1)throw new Error("O Google Sheets respondeu sem confirmar que a linha do pedido foi gravada. Não volte a enviar sem verificar a lista de pedidos.");
+ const rowMatch=String(result?.updates?.updatedRange||"").match(/![A-Z]+(\d+)/);
+ return {ok:true,row:rowMatch?Number(rowMatch[1]):0,orderNumber:data.orderNumber};
 });
+
 export const adminGetOrders=createServerFn({method:"POST"}).inputValidator(z.object({token:z.string().min(20)})).handler(async({data})=>{
  if(!(await verifySession(data.token)))throw new Error("Sessão administrativa inválida ou expirada");
- const res=await fetch(`${GATEWAY}/spreadsheets/${env("MENU_SPREADSHEET_ID")}/values/Orders!A1:S1000`,{headers:{Authorization:`Bearer ${env("LOVABLE_API_KEY")}`,"X-Connection-Api-Key":env("GOOGLE_SHEETS_API_KEY")}});
- if(!res.ok){const details=await res.text().catch(()=>"");throw new Error("Não foi possível carregar pedidos (HTTP "+res.status+"): "+details.slice(0,240));}
+ await ensureOrdersSheet();
+ const res=await sheetRequest("Orders!A1:S1000","GET");
+ if(!res.ok){const details=await res.text().catch(()=>"");throw new Error("Não foi possível carregar pedidos (HTTP "+res.status+"): "+details.slice(0,400));}
  const json=await res.json() as {values?:string[][]};return json.values||[];
 });
 export const adminUpdateOrderStatus=createServerFn({method:"POST"}).inputValidator(z.object({token:z.string().min(20),row:z.number().int().min(1),status:z.enum(["Recebido","Em preparação","Pronto","Entregue","Cancelado"])})).handler(async({data})=>{
  if(!(await verifySession(data.token)))throw new Error("Sessão administrativa inválida ou expirada");
- const range=`Orders!O${data.row}:O${data.row}`;
+ await ensureOrdersSheet();
+ const range=\`Orders!O\${data.row}:O\${data.row}\`;
  const res=await sheetRequest(range,"PUT",{range,majorDimension:"ROWS",values:[[data.status]]});
- if(!res.ok)throw new Error("Não foi possível actualizar o estado do pedido.");
+ if(!res.ok){const details=await res.text().catch(()=>"");throw new Error("Não foi possível actualizar o estado do pedido (HTTP "+res.status+"): "+details.slice(0,400));}
  return {ok:true};
 });
