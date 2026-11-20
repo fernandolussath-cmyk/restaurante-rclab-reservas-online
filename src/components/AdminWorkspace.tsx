@@ -5,6 +5,7 @@ import { MENU_CATEGORIES, type MenuItem } from "@/lib/sheets-types";
 
 type OrderEntry = { r: string[]; row: number };
 type ModuleKey = "team" | "coupons" | "plans" | "account" | "settings" | "cashClosings";
+type EditableModuleKey = Exclude<ModuleKey, "cashClosings">;
 type Column = { label: string; type?: "text" | "number" | "date" | "select"; options?: string[] };
 type Props = {
   tab: string;
@@ -14,7 +15,7 @@ type Props = {
   onNavigate: (tab: "pedidos" | "produtos" | "menu" | "financas" | "conta") => void;
 };
 
-const moduleForTab: Partial<Record<string, ModuleKey>> = {
+const moduleForTab: Partial<Record<string, EditableModuleKey>> = {
   equipa: "team", cupons: "coupons", planos: "plans", conta: "account", configuracoes: "settings",
 };
 
