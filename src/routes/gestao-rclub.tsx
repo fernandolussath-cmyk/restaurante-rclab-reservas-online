@@ -39,7 +39,8 @@ function AdminPage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [expandedSections, setExpandedSections] = useState<string[]>(["Principal"]);
   const [saving, setSaving] = useState(false);
-  const [tableCount, setTableCount] = useState(10);
+  const [soundAlerts, setSoundAlerts] = useState(false);
+  const previousOrderIds = useRef<Set<string> | null>(null);
   const queryClient = useQueryClient();
 
   useEffect(() => { setToken(window.sessionStorage.getItem("rclub_admin_token") || ""); }, []);
@@ -49,6 +50,20 @@ function AdminPage() {
   const announcements = useQuery({ ...announcementsQueryOptions, enabled: !!token });
   const recreation = useQuery({ ...recreationQueryOptions, enabled: !!token });
   const orders = useQuery({queryKey:["admin-orders"],queryFn:()=>adminGetOrders({data:{token}}),enabled:!!token,refetchInterval:15000});
+  useEffect(() => {
+    if (!orders.data || !token) return;
+    const ids = new Set((orders.data.slice(1) || []).filter(row => row?.[0]).map(row => String(row[0])));
+    if (previousOrderIds.current === null) { previousOrderIds.current = ids; return; }
+    const fresh = [...ids].filter(id => !previousOrderIds.current?.has(id));
+    previousOrderIds.current = ids;
+    if (!fresh.length) return;
+    toast.info(fresh.length === 1 ? "Novo pedido recebido" : fresh.length + " novos pedidos recebidos");
+    if (soundAlerts) {
+      try { const AudioCtx = window.AudioContext || (window as any).webkitAudioContext; const ctx = new AudioCtx(); const osc = ctx.createOscillator(); const gain = ctx.createGain(); osc.frequency.value = 880; gain.gain.value = 0.08; osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.25); osc.onended = () => ctx.close(); } catch { /* audio may be unavailable */ }
+    }
+    if ("Notification" in window && Notification.permission === "granted") new Notification("R Club Reencontro", { body: fresh.length === 1 ? "Novo pedido no painel." : fresh.length + " novos pedidos no painel." });
+  }, [orders.data, token, soundAlerts]);
+
   const [menuRows, setMenuRows] = useState<MenuItem[]>([]);
   const [eventRows, setEventRows] = useState<EventItem[]>([]);
   const [announcementRows, setAnnouncementRows] = useState<Announcement[]>([]);
@@ -186,7 +201,7 @@ function AdminPage() {
           </aside>
         </div>}
         <main className="min-w-0 flex-1 px-4 py-6">
-          <div className="mb-6 flex items-center justify-between"><h2 className="text-2xl font-bold">{labels[tab]}</h2>{editable&&<button onClick={save} disabled={saving} className="rounded-xl bg-emerald-900 px-4 py-2 font-semibold text-white">{saving?"A guardar…":"Guardar alterações"}</button>}</div>
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3"><h2 className="text-2xl font-bold">{labels[tab]}</h2>{tab==="pedidos"&&<button type="button" onClick={async()=>{try{if("Notification" in window&&Notification.permission==="default")await Notification.requestPermission();const AudioCtx=window.AudioContext||(window as any).webkitAudioContext;const ctx=new AudioCtx();const osc=ctx.createOscillator();const gain=ctx.createGain();gain.gain.value=0.04;osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+0.08);osc.onended=()=>ctx.close();setSoundAlerts(v=>!v);toast.success(soundAlerts?"Alertas sonoros desactivados":"Alertas sonoros activados");}catch{setSoundAlerts(v=>!v);}}} className={`rounded-xl px-3 py-2 text-sm font-semibold ${soundAlerts?"bg-emerald-100 text-emerald-800":"border bg-white"}`}>{soundAlerts?"Alertas activados":"Activar alertas"}</button>}{editable&&<button onClick={save} disabled={saving} className="rounded-xl bg-emerald-900 px-4 py-2 font-semibold text-white">{saving?"A guardar…":"Guardar alterações"}</button>}</div>
           {tab==="dashboard"&&<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"><div className="rounded-2xl border bg-white p-5"><p className="text-sm text-slate-500">Total pedidos</p><p className="text-3xl font-bold">{orderRows.length}</p></div><div className="rounded-2xl border bg-white p-5"><p className="text-sm text-slate-500">Recebidos</p><p className="text-3xl font-bold">{orderCount("Recebido")}</p></div><div className="rounded-2xl border bg-white p-5"><p className="text-sm text-slate-500">Em preparação</p><p className="text-3xl font-bold">{orderCount("Em preparação")}</p></div><div className="rounded-2xl border bg-white p-5"><p className="text-sm text-slate-500">Prontos</p><p className="text-3xl font-bold">{orderCount("Pronto")}</p></div><button onClick={()=>setTab("pedidos")} className="rounded-xl bg-orange-500 px-5 py-3 font-semibold text-white sm:col-span-2 lg:col-span-4">Abrir gestão de pedidos</button></div>}
           {tab==="pedidos"&&<section className="space-y-4">{orders.isLoading?<p>A carregar pedidos...</p>:orders.isError?<div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-6 text-red-800">{orders.error instanceof Error?orders.error.message:"Não foi possível consultar a folha de pedidos."}</div>:orderRows.length===0?<div className="rounded-2xl border bg-white p-8 text-center text-slate-500">Ainda não existem pedidos online registados.</div>:orderRows.slice().reverse().map(({r,row})=><article key={r[0]} className="rounded-2xl border bg-white p-4 shadow-sm"><div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-bold text-lg">#{r[0]}</h3><p className="text-sm text-slate-600">{r[1]||"Cliente na mesa"}{r[2]?" · "+r[2]:""}</p><p className="text-xs text-slate-500">{r[4]} · {r[5]} {r[6]}</p><div className="mt-2 flex flex-wrap gap-2"><span className={"rounded-full px-3 py-1 text-xs font-bold "+(r[16]==="Interno"?"bg-blue-100 text-blue-800":"bg-violet-100 text-violet-800")}>{r[16]||"Externo"}</span>{r[17]&&<span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold">Mesa {r[17]}</span>}{r[18]&&<span className="rounded-full bg-slate-100 px-3 py-1 text-xs">{r[18]}</span>}</div></div><div className="text-right"><p className="font-bold">{Number(r[13]||0).toLocaleString("pt-PT")} Kz</p><span className="rounded-full bg-orange-100 px-3 py-1 text-xs font-semibold">{r[14]||"Recebido"}</span></div></div><div className="mt-3 whitespace-pre-wrap rounded-lg bg-slate-50 p-3 text-sm">{r[10]}</div>{r[7]&&<p className="mt-2 text-sm">Entrega: {r[7]} {r[8]}</p>}{r[9]&&<p className="mt-2 text-sm">Observações: {r[9]}</p>}<div className="mt-4 flex flex-wrap gap-2">{(["Recebido","Em preparação","Pronto","Entregue","Cancelado"] as const).map(s=><button key={s} onClick={()=>changeOrderStatus(row,s)} className={`rounded-lg border px-3 py-2 text-xs font-semibold ${r[14]===s?"bg-orange-500 text-white":"hover:bg-slate-100"}`}>{s}</button>)}</div></article>)}</section>}
           {tab==="categorias"&&<MenuEditor rows={menuRows} setRows={setMenuRows} token={token}/>}
@@ -197,30 +212,21 @@ function AdminPage() {
           {tab==="recreacao"&&<RecreationEditor rows={recreationRows} setRows={setRecreationRows} token={token}/>}
           {tab==="qr"&&<section className="space-y-5">
             <div className="rounded-2xl border bg-white p-5">
-              <h3 className="text-lg font-bold">Gerar QR Codes das mesas</h3>
-              <p className="mt-1 text-sm text-slate-600">Cada código abre diretamente o menu e identifica automaticamente a mesa do cliente.</p>
+              <h3 className="text-lg font-bold">QR Code único do restaurante</h3>
+              <p className="mt-1 text-sm text-slate-600">Imprima um único código para o restaurante. Depois de abrir o menu, o cliente pode indicar a mesa antes de finalizar o pedido.</p>
               <div className="mt-4 flex flex-wrap items-end gap-3">
-                <label className="text-sm font-medium">Quantidade de mesas
-                  <input type="number" min={1} max={100} value={tableCount} onChange={e=>setTableCount(Math.max(1,Math.min(100,Number(e.target.value)||1)))} className="mt-1 block w-36 rounded-lg border px-3 py-2"/>
-                </label>
                 <button type="button" onClick={()=>window.print()} className="rounded-lg bg-emerald-900 px-4 py-2 font-semibold text-white">Imprimir / Guardar PDF</button>
               </div>
             </div>
-            <div id="rclub-table-qrs" className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-              {Array.from({length:tableCount},(_,i)=>i+1).map(n=>{
-                const table=String(n).padStart(2,"0");
-                const url=typeof window!=="undefined"?window.location.origin+"/menu?mesa="+table:"/menu?mesa="+table;
-                const qr="https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=12&data="+encodeURIComponent(url);
-                return <article key={table} className="table-qr-card rounded-xl border bg-white p-3 text-center">
-                  <img src={qr} alt={"QR Code Mesa "+table} className="mx-auto aspect-square w-full max-w-44 object-contain"/>
-                  <h4 className="mt-2 text-lg font-bold">Mesa {table}</h4>
-                  <p className="break-all text-[10px] text-slate-500">{url}</p>
-                </article>;
-              })}
+            <div id="rclub-table-qrs" className="mx-auto max-w-md">
+              <article className="table-qr-card rounded-xl border bg-white p-6 text-center">
+                <img src={typeof window!=="undefined"?"https://api.qrserver.com/v1/create-qr-code/?size=500x500&margin=12&data="+encodeURIComponent(window.location.origin+"/menu"):""} alt="QR Code único do menu R Club" className="mx-auto aspect-square w-full max-w-80 object-contain"/>
+                <h4 className="mt-3 text-xl font-bold">Menu R Club Reencontro</h4>
+                <p className="break-all text-xs text-slate-500">{typeof window!=="undefined"?window.location.origin+"/menu":"/menu"}</p>
+              </article>
             </div>
             <style>{"@media print { body * { visibility:hidden !important; } #rclub-table-qrs, #rclub-table-qrs * { visibility:visible !important; } #rclub-table-qrs { position:absolute; inset:0; width:100%; } .table-qr-card { break-inside:avoid; } }"}</style>
-          </section>}
-          {tab!=="dashboard"&&tab!=="pedidos"&&tab!=="menu"&&tab!=="eventos"&&tab!=="anuncios"&&tab!=="recreacao"&&tab!=="qr"&&tab!=="categorias"&&tab!=="produtos"&&<div className="rounded-2xl border bg-white p-6"><h3 className="text-lg font-semibold">{labels[tab]}</h3><p className="mt-2 text-slate-600">Módulo disponível na navegação. A funcionalidade específica será implementada progressivamente.</p></div>}
+          </section>}{tab!=="dashboard"&&tab!=="pedidos"&&tab!=="menu"&&tab!=="eventos"&&tab!=="anuncios"&&tab!=="recreacao"&&tab!=="qr"&&tab!=="categorias"&&tab!=="produtos"&&<div className="rounded-2xl border bg-white p-6"><h3 className="text-lg font-semibold">{labels[tab]}</h3><p className="mt-2 text-slate-600">Módulo disponível na navegação. A funcionalidade específica será implementada progressivamente.</p></div>}
         </main>
       </div>
     </div>

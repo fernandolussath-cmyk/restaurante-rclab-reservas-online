@@ -66,6 +66,11 @@ function MenuPage() {
           <p className="mx-auto mt-3 max-w-xl text-center text-sm leading-6 text-muted-foreground md:text-base">
             Escolha os seus favoritos, ajuste as quantidades e continue para o seu pedido.
           </p>
+          <div className="mx-auto mt-5 max-w-xs">
+            <label htmlFor="menu-table" className="block text-left text-sm font-medium">Está numa mesa? Identifique-a (opcional)</label>
+            <input id="menu-table" inputMode="numeric" type="number" min="1" max="100" value={tableNumber} onChange={(event) => setTableNumber(event.target.value.replace(/\D/g, "").slice(0, 3))} placeholder="Número da mesa" className="mt-2 h-11 w-full rounded-none border border-border bg-card px-3 text-sm" />
+            <p className="mt-1 text-xs text-muted-foreground">Pode fazer o pedido sem indicar uma mesa, para pedidos externos.</p>
+          </div>
           <div className="mx-auto mt-7 max-w-2xl">
             <div className="relative">
               <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
