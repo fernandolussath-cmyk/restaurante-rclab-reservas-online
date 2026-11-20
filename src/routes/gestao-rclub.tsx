@@ -27,7 +27,7 @@ export const Route = createFileRoute("/gestao-rclub")({
   component: AdminPage,
 });
 
-type Tab = "menu" | "eventos" | "anuncios" | "recreacao";
+type Tab = "dashboard" | "pedidos" | "categorias" | "produtos" | "menu" | "eventos" | "anuncios" | "recreacao" | "qr" | "equipa" | "clientes" | "fidelidade" | "cupons" | "relatorios" | "exportacoes" | "faturas" | "planos" | "conta" | "caixa" | "configuracoes";
 
 function AdminPage() {
   const [token, setToken] = useState("");
@@ -128,44 +128,37 @@ function AdminPage() {
     </>
   );
 
-  const tabs: [Tab, string, typeof Utensils][] = [
-    ["menu", "Menu", Utensils], ["eventos", "Eventos", CalendarDays],
-    ["anuncios", "Anúncios", Megaphone], ["recreacao", "Recreação", Gamepad2],
+  const sections: {title:string;items:[Tab,string][]}[] = [
+    {title:"Principal",items:[["dashboard","Dashboard"],["pedidos","Pedidos"]]},
+    {title:"Cardápio",items:[["categorias","Categorias"],["produtos","Produtos"],["menu","Cardápios"]]},
+    {title:"Operacional",items:[["qr","QR Mesas"],["equipa","Equipe"]]},
+    {title:"Marketing",items:[["clientes","Clientes"],["fidelidade","Fidelidade"],["cupons,"Cupons"]]},
+    {title:"Dados",items:[["relatorios","Relatórios"],["exportacoes","Exportações"]]},
+    {title:"Financeiro",items:[["faturas","Faturas/Vendas"],["planos","Planos"],["conta","Conta Corrente"],["caixa","Caixa"]]},
+    {title:"",items:[["configuracoes","Configurações"]]},
   ];
-
+  const editable = ["menu","eventos","anuncios","recreacao"].includes(tab);
+  const labels:Record<string,string> = {dashboard:"Dashboard",pedidos:"Pedidos",categorias:"Categorias",produtos:"Produtos",menu:"Cardápios",eventos:"Eventos",anuncios:"Anúncios",recreacao:"Recreação",qr:"QR Mesas",equipa:"Equipe",clientes:"Clientes",fidelidade:"Fidelidade",cupons:"Cupons",relatorios:"Relatórios",exportacoes:"Exportações",faturas:"Faturas/Vendas",planos:"Planos",conta:"Conta Corrente",caixa:"Caixa",configuracoes:"Configurações"};
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <Toaster position="top-center" richColors />
-      <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4">
-          <div><p className="text-xs uppercase tracking-[0.25em] text-emerald-700">R Club Reencontro</p><h1 className="font-display text-2xl">Painel de Gestão</h1></div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Link to="/" className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium hover:bg-slate-50">Ver site</Link>
-            <Link to="/reservas" className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium hover:bg-slate-50">Reservas</Link>
-            <button type="button" onClick={logout} className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium hover:bg-slate-50"><LogOut size={16}/> Sair</button>
-          </div>
-        </div>
+      <header className="sticky top-0 z-30 border-b bg-white/95 backdrop-blur">
+        <div className="flex items-center justify-between px-4 py-3"><div><p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">R Club Reencontro</p><h1 className="text-xl font-bold">Gestão</h1></div><div className="flex gap-2"><Link to="/" className="rounded-lg border px-3 py-2 text-sm">Ver site</Link><button onClick={logout} className="rounded-lg border px-3 py-2 text-sm"><LogOut size={16}/> Sair</button></div></div>
       </header>
-      <main className="mx-auto max-w-7xl px-4 py-6">
-        <div className="mb-6 grid gap-2 rounded-2xl bg-emerald-950 p-2 sm:grid-cols-4">
-          {tabs.map(([id,label,Icon]) => (
-            <button key={id} type="button" onClick={() => setTab(id)} aria-pressed={tab === id}
-              className={`flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-medium transition ${tab === id ? "bg-[#efe7d8] text-emerald-950" : "text-white/75 hover:bg-white/10 hover:text-white"}`}>
-              <Icon size={17}/>{label}
-            </button>
-          ))}
-        </div>
-        {tab === "menu" && <MenuEditor rows={menuRows} setRows={setMenuRows} token={token}/>}
-        {tab === "eventos" && <EventEditor rows={eventRows} setRows={setEventRows} token={token}/>}
-        {tab === "anuncios" && <AnnouncementEditor rows={announcementRows} setRows={setAnnouncementRows}/>}
-        {tab === "recreacao" && <RecreationEditor rows={recreationRows} setRows={setRecreationRows} token={token}/>}
-        <div className="sticky bottom-4 mt-6 flex justify-end">
-          <button type="button" disabled={saving} onClick={save} className="inline-flex items-center gap-2 rounded-full bg-emerald-900 px-6 py-3 font-semibold text-white shadow-lg disabled:opacity-50">
-            {saving ? <RefreshCw className="animate-spin" size={18}/> : <Save size={18}/>}
-            {saving ? "A guardar…" : "Guardar alterações"}
-          </button>
-        </div>
-      </main>
+      <div className="flex min-h-[calc(100vh-64px)]">
+        <aside className="hidden w-64 shrink-0 overflow-y-auto border-r bg-white p-3 md:block">
+          {sections.map(group=><div key={group.title} className="mb-5"><p className="mb-2 px-3 text-xs font-bold uppercase tracking-wider text-slate-400">{group.title}</p>{group.items.map(([id,label])=><button key={id} onClick={()=>setTab(id)} className={`mb-1 w-full rounded-xl px-3 py-3 text-left text-sm font-medium ${tab===id?"bg-orange-500 text-white":"text-slate-700 hover:bg-slate-100"}`}>{label}</button>)}</div>)}
+          <button onClick={()=>setTab("eventos")} className="w-full rounded-lg px-3 py-2 text-left text-sm">Eventos</button><button onClick={()=>setTab("anuncios")} className="w-full rounded-lg px-3 py-2 text-left text-sm">Anúncios</button><button onClick={()=>setTab("recreacao")} className="w-full rounded-lg px-3 py-2 text-left text-sm">Recreação</button>
+        </aside>
+        <main className="min-w-0 flex-1 px-4 py-6">
+          <div className="mb-6 flex items-center justify-between"><h2 className="text-2xl font-bold">{labels[tab]}</h2>{editable&&<button onClick={save} disabled={saving} className="rounded-xl bg-emerald-900 px-4 py-2 font-semibold text-white">{saving?"A guardar…":"Guardar alterações"}</button>}</div>
+          {tab==="menu"&&<MenuEditor rows={menuRows} setRows={setMenuRows} token={token}/>}
+          {tab==="eventos"&&<EventEditor rows={eventRows} setRows={setEventRows} token={token}/>}
+          {tab==="anuncios"&&<AnnouncementEditor rows={announcementRows} setRows={setAnnouncementRows}/>}
+          {tab==="recreacao"&&<RecreationEditor rows={recreationRows} setRows={setRecreationRows} token={token}/>}
+          {tab!=="menu"&&tab!=="eventos"&&tab!=="anuncios"&&tab!=="recreacao"&&<div className="rounded-2xl border bg-white p-6"><h3 className="text-lg font-semibold">{labels[tab]}</h3><p className="mt-2 text-slate-600">A área de {labels[tab].toLowerCase()} foi adicionada à navegação do painel. A ligação aos dados e operações desta secção será implementada na próxima etapa.</p></div>}
+        </main>
+      </div>
     </div>
   );
 }
