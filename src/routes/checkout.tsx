@@ -311,7 +311,7 @@ function CheckoutPage() {
               Obrigado, {payload?.nome}. O seu pedido <strong>#{orderNumber}</strong> foi preparado para envio pelo WhatsApp.
             </p>
             {registrationWarning && <p role="alert" className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">Não conseguimos registar automaticamente este pedido no painel. Envie a mensagem no WhatsApp e confirme o registo com a equipa do restaurante.</p>}
-            {!registrationWarning && <p className="mt-3 text-sm text-green-700">O pedido foi registado no sistema. A confirmação final depende da equipa do restaurante.</p>}
+            {!registrationWarning && <p className="mt-3 text-sm text-green-700">O pedido ficou guardado como «Aguardando envio». A equipa confirma a recepção depois de receber a mensagem no WhatsApp.</p>}
             <div className="mt-6 rounded-lg bg-gold/10 p-4 text-left text-sm text-primary">
               <p className="font-semibold">Próximos passos:</p>
               <ol className="mt-2 list-decimal space-y-1 pl-4">
