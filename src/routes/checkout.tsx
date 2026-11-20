@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { z } from "zod";
 import { useCart } from "@/lib/cart-store";
 import { formatKz, waLink, WHATSAPP_NUMBER } from "@/lib/whatsapp";
@@ -25,19 +25,20 @@ export const Route = createFileRoute("/checkout")({
 });
 
 const schema = z.object({
-  nome: z.string().trim().min(2).max(80),
-  telefone: z.string().trim().min(6).max(20),
+  nome: z.string().trim().max(80).optional().or(z.literal("")),
+  telefone: z.string().trim().max(20).optional().or(z.literal("")),
   email: z.string().trim().email().optional().or(z.literal("")),
   tipo: z.enum(["Restaurante", "Take Away", "Recreação", "Entrega ao Domicílio"]),
-  data: z.string().min(1),
-  hora: z.string().min(1),
+  data: z.string().optional().or(z.literal("")),
+  hora: z.string().optional().or(z.literal("")),
   endereco: z.string().trim().max(200).optional(),
   localizacao: z.string().trim().max(300).optional(),
   observacoes: z.string().max(500).optional(),
-}).refine((d) => d.tipo !== "Entrega ao Domicílio" || (d.endereco && d.endereco.length >= 4), {
-  path: ["endereco"],
-  message: "Informe o endereço de entrega",
-});
+}).refine((d) => !!d.nome && d.nome.length >= 2, {path:["nome"],message:"Informe o seu nome"})
+  .refine((d) => !!d.telefone && d.telefone.length >= 6, {path:["telefone"],message:"Informe um WhatsApp válido"})
+  .refine((d) => d.tipo !== "Entrega ao Domicílio" || (d.endereco && d.endereco.length >= 4), {
+    path: ["endereco"], message: "Informe o endereço de entrega",
+  });
 
 function generateOrderNumber() {
   const date = new Date();
@@ -52,6 +53,8 @@ function CheckoutPage() {
   const items = useCart((s) => s.items);
   const subtotal = useCart((s) => s.total());
   const clear = useCart((s) => s.clear);
+  const [tableNumber, setTableNumber] = useState("");
+  useEffect(() => { setTableNumber(new URLSearchParams(window.location.search).get("mesa") || ""); }, []);
   const [step, setStep] = useState<"form" | "pagamento" | "confirmado">("form");
   const [payload, setPayload] = useState<z.infer<typeof schema> | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -72,6 +75,17 @@ function CheckoutPage() {
         </div>
       </div>
     );
+  }
+
+  async function sendInternalOrder() {
+    if (!tableNumber || items.length===0) return;
+    const order=generateOrderNumber();
+    try {
+      await submitOrder({data:{orderNumber:order,name:"",phone:"",email:"",type:"Restaurante",date:"",time:"",address:"",location:"",notes:"",items:items.map(i=>i.quantity+"x "+i.name+" ("+formatKz(i.price)+")").join("; "),subtotal,fee:0,total:subtotal,status:"Recebido",origin:"Interno",tableNumber,serviceMode:"Consumo no restaurante"}});
+      setOrderNumber(order);
+      clear();
+      setStep("confirmado");
+    } catch(error) { toast.error(error instanceof Error?error.message:"Não foi possível enviar o pedido."); }
   }
 
   function submitForm(e: React.FormEvent<HTMLFormElement>) {
@@ -120,7 +134,7 @@ function CheckoutPage() {
       .filter(Boolean)
       .join("\n");
     try {
-      await submitOrder({data:{orderNumber:order,name:payload.nome,phone:payload.telefone,email:payload.email||"",type:payload.tipo,date:payload.data,time:payload.hora,address:payload.endereco||"",location:payload.localizacao||"",notes:payload.observacoes||"",items:items.map(i=>`${i.quantity}x ${i.name} (${formatKz(i.price)})`).join("; "),subtotal,fee:deliveryFee,total,status:"Recebido"}});
+      await submitOrder({data:{orderNumber:order,name:payload.nome,phone:payload.telefone,email:payload.email||"",type:payload.tipo,date:payload.data,time:payload.hora,address:payload.endereco||"",location:payload.localizacao||"",notes:payload.observacoes||"",items:items.map(i=>`${i.quantity}x ${i.name} (${formatKz(i.price)})`).join("; "),subtotal,fee:deliveryFee,total,status:"Recebido",origin:"Externo",tableNumber:"",serviceMode:payload.tipo}});
       if(popup) popup.location.href=waLink(lines); else window.location.href=waLink(lines);
       clear();
       setStep("confirmado");
@@ -132,7 +146,17 @@ function CheckoutPage() {
       <div className="mx-auto max-w-5xl px-4">
         <h1 className="font-display text-4xl">{step === "form" ? "Checkout" : "Pagamento"}</h1>
 
-        {step === "form" && (
+        {step === "form" && tableNumber && (
+          <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_360px]">
+            <section className="space-y-4 rounded-2xl border bg-card p-6">
+              <div className="rounded-xl bg-primary/10 p-4"><p className="text-sm text-muted-foreground">Pedido interno</p><h2 className="text-2xl font-bold text-primary">Mesa {tableNumber}</h2><p className="mt-1 text-sm">Não precisamos dos seus dados pessoais. O pedido será enviado diretamente à equipa do restaurante.</p></div>
+              <button type="button" onClick={sendInternalOrder} className="w-full rounded-full bg-primary py-4 font-semibold text-white">Enviar pedido da Mesa {tableNumber}</button>
+              <a href={"/menu?mesa="+encodeURIComponent(tableNumber)} className="block text-center text-sm text-primary underline">Voltar ao menu</a>
+            </section>
+            <Summary items={items} subtotal={subtotal} deliveryFee={0} total={subtotal}/>
+          </div>
+        )}
+        {step === "form" && !tableNumber && (
           <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_360px]">
             <form onSubmit={submitForm} className="grid gap-4 rounded-2xl border bg-card p-6">
               <F label="Nome Completo" name="nome" error={errors.nome} />
@@ -269,14 +293,12 @@ function CheckoutPage() {
             </div>
             <h2 className="mt-4 font-display text-3xl">Pedido enviado!</h2>
             <p className="mt-2 text-muted-foreground">
-              Obrigado, {payload?.nome}. O seu pedido <strong>#{orderNumber}</strong> foi enviado para o WhatsApp.
+              {tableNumber ? "O pedido da Mesa "+tableNumber+" foi enviado diretamente à equipa do restaurante." : "Obrigado, "+(payload?.nome||"cliente")+". O seu pedido #"+orderNumber+" foi registado e encaminhado para confirmação pelo WhatsApp."}
             </p>
             <div className="mt-6 rounded-lg bg-gold/10 p-4 text-left text-sm text-primary">
               <p className="font-semibold">Próximos passos:</p>
               <ol className="mt-2 list-decimal space-y-1 pl-4">
-                <li>Abra o WhatsApp e envie a mensagem pré-preenchida.</li>
-                <li>Anexe o comprovativo de pagamento no mesmo chat.</li>
-                <li>Aguarde a confirmação da nossa equipa.</li>
+                {tableNumber ? <li>A equipa do restaurante recebeu o pedido e irá prepará-lo.</li> : <><li>Abra o WhatsApp e envie a mensagem pré-preenchida.</li><li>Anexe o comprovativo de pagamento no mesmo chat, se aplicável.</li><li>Aguarde a confirmação da nossa equipa.</li></>}
               </ol>
             </div>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
