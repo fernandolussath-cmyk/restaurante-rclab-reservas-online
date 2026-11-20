@@ -59,7 +59,7 @@ const siteOrderSchema = z.object({
 });
 
 export const createSiteOrder = createServerFn({ method: "POST" })
-  .inputValidator(siteOrderSchema)
+  .validator(siteOrderSchema)
   .handler(async ({ data }) => {
     const rows = await readRows();
     if (rows.some((row) => row[0] === data.number)) return { ok: true, duplicate: true };
@@ -70,7 +70,7 @@ export const createSiteOrder = createServerFn({ method: "POST" })
       data.phone,
       data.type,
       String(data.total),
-      "Recebido",
+      "Aguardando envio",
       "Website",
       data.items,
       data.notes ?? "",
@@ -83,7 +83,7 @@ export const createSiteOrder = createServerFn({ method: "POST" })
 const adminAuth = z.object({ token: z.string().min(20) });
 
 export const getAdminOrders = createServerFn({ method: "POST" })
-  .inputValidator(adminAuth)
+  .validator(adminAuth)
   .handler(async ({ data }) => {
     const { verifyAdminSession } = await import("./admin.functions");
     if (!(await verifyAdminSession(data.token))) throw new Error("Sessão administrativa inválida ou expirada.");
@@ -91,7 +91,7 @@ export const getAdminOrders = createServerFn({ method: "POST" })
   });
 
 export const updateAdminOrders = createServerFn({ method: "POST" })
-  .inputValidator(z.object({
+  .validator(z.object({
     token: z.string().min(20),
     rows: z.array(z.array(z.string().max(12000))).max(999),
   }))
@@ -103,7 +103,7 @@ export const updateAdminOrders = createServerFn({ method: "POST" })
   });
 
 export const createWhatsAppOrder = createServerFn({ method: "POST" })
-  .inputValidator(z.object({
+  .validator(z.object({
     token: z.string().min(20),
     name: z.string().trim().min(2).max(80),
     phone: z.string().trim().min(6).max(25),
