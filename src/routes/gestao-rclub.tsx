@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type Dispatch, type FormEvent, type ReactN
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   CalendarDays, Eye, EyeOff, Gamepad2, ImagePlus, LogIn, LogOut, Megaphone,
-  Plus, RefreshCw, Save, Trash2, Utensils, X,
+  Plus, RefreshCw, Save, Trash2, Utensils, X, Menu as MenuIcon, ChevronDown,
 } from "lucide-react";
 import { toast } from "sonner";
 import { adminLogin, adminWriteSheet, adminGetOrders, adminUpdateOrderStatus } from "@/lib/admin.functions";
@@ -35,7 +35,9 @@ function AdminPage() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loginError, setLoginError] = useState("");
-  const [tab, setTab] = useState<Tab>("menu");
+  const [tab, setTab] = useState<Tab>("dashboard");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [expandedSections, setExpandedSections] = useState<string[]>(["Principal"]);
   const [saving, setSaving] = useState(false);
   const queryClient = useQueryClient();
 
@@ -136,8 +138,26 @@ function AdminPage() {
     {title:"Marketing",items:[["clientes","Clientes"],["fidelidade","Fidelidade"],["cupons","Cupons"]]},
     {title:"Dados",items:[["relatorios","Relatórios"],["exportacoes","Exportações"]]},
     {title:"Financeiro",items:[["faturas","Faturas/Vendas"],["planos","Planos"],["conta","Conta Corrente"],["caixa","Caixa"]]},
-    {title:"",items:[["configuracoes","Configurações"]]},
   ];
+  const toggleSection = (title:string) => setExpandedSections(current => current.includes(title) ? current.filter(item=>item!==title) : [...current,title]);
+  const selectTab = (id:Tab) => { setTab(id); setMobileMenuOpen(false); };
+  const renderNavigation = () => (
+    <nav className="space-y-2">
+      {sections.map(group=>(
+        <section key={group.title} className="overflow-hidden rounded-xl">
+          <button type="button" onClick={()=>toggleSection(group.title)} aria-expanded={expandedSections.includes(group.title)} className={`flex w-full items-center justify-between rounded-lg px-3 py-3 text-xs font-bold uppercase tracking-wider transition ${expandedSections.includes(group.title)?"bg-orange-50 text-orange-700":"text-slate-500 hover:bg-slate-50"}`}>
+            <span>{group.title}</span><ChevronDown size={17} className={`transition-transform ${expandedSections.includes(group.title)?"rotate-180":""}`}/>
+          </button>
+          {expandedSections.includes(group.title)&&<div className="mt-1 space-y-1 pb-2">
+            {group.items.map(([id,label])=><button key={id} type="button" onClick={()=>selectTab(id)} className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-medium transition ${tab===id?"bg-orange-500 text-white shadow-sm":"text-slate-700 hover:bg-slate-100"}`}>{label}</button>)}
+          </div>}
+        </section>
+      ))}
+      <div className="border-t pt-3">
+        <button type="button" onClick={()=>selectTab("configuracoes")} className={`w-full rounded-xl px-4 py-3 text-left text-sm font-medium ${tab==="configuracoes"?"bg-orange-500 text-white":"text-slate-700 hover:bg-slate-100"}`}>Configurações</button>
+      </div>
+    </nav>
+  );
   const editable = ["menu","eventos","anuncios","recreacao"].includes(tab);
   async function changeOrderStatus(row:number,status:"Recebido"|"Em preparação"|"Pronto"|"Entregue"|"Cancelado"){try{await adminUpdateOrderStatus({data:{token,row,status}});await orders.refetch();toast.success("Estado do pedido actualizado");}catch(e){toast.error(e instanceof Error?e.message:"Falha ao actualizar pedido");}}
   const orderRows=(orders.data||[]).map((r,i)=>({r,row:i+1})).filter(({r})=>r[0]);
@@ -147,14 +167,23 @@ function AdminPage() {
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <Toaster position="top-center" richColors />
       <header className="sticky top-0 z-30 border-b bg-white/95 backdrop-blur">
-        <div className="flex items-center justify-between px-4 py-3"><div><p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">R Club Reencontro</p><h1 className="text-xl font-bold">Gestão</h1></div><div className="flex gap-2"><Link to="/" className="rounded-lg border px-3 py-2 text-sm">Ver site</Link><button onClick={logout} className="rounded-lg border px-3 py-2 text-sm"><LogOut size={16}/> Sair</button></div></div>
+        <div className="flex items-center justify-between px-4 py-3">
+          <div className="flex items-center gap-3">
+            <button type="button" onClick={()=>setMobileMenuOpen(true)} aria-label="Abrir menu administrativo" className="rounded-lg border p-2 text-slate-700 md:hidden"><MenuIcon size={20}/></button>
+            <div><p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">R Club Reencontro</p><h1 className="text-xl font-bold">Painel de Administração</h1></div>
+          </div>
+          <button onClick={logout} className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm"><LogOut size={16}/> Sair</button>
+        </div>
       </header>
       <div className="flex min-h-[calc(100vh-64px)]">
-        <aside className="hidden w-64 shrink-0 overflow-y-auto border-r bg-white p-3 md:block">
-          {sections.map(group=><div key={group.title} className="mb-5"><p className="mb-2 px-3 text-xs font-bold uppercase tracking-wider text-slate-400">{group.title}</p>{group.items.map(([id,label])=><button key={id} onClick={()=>setTab(id)} className={`mb-1 w-full rounded-xl px-3 py-3 text-left text-sm font-medium ${tab===id?"bg-orange-500 text-white":"text-slate-700 hover:bg-slate-100"}`}>{label}</button>)}</div>)}
-
-        </aside>
-        <div className="sticky top-[60px] z-20 flex gap-2 overflow-x-auto border-b bg-white p-2 md:hidden">{sections.flatMap(group=>group.items).map(([id,label])=><button key={id} onClick={()=>setTab(id)} className={`shrink-0 rounded-full px-3 py-2 text-xs font-semibold ${tab===id?"bg-orange-500 text-white":"bg-slate-100 text-slate-700"}`}>{label}</button>)}</div>
+        <aside className="hidden w-72 shrink-0 overflow-y-auto border-r bg-white p-4 md:block">{renderNavigation()}</aside>
+        {mobileMenuOpen&&<div className="fixed inset-0 z-50 md:hidden">
+          <button type="button" aria-label="Fechar menu" onClick={()=>setMobileMenuOpen(false)} className="absolute inset-0 bg-black/40"/>
+          <aside className="relative z-10 h-full w-[min(86vw,340px)] overflow-y-auto bg-white p-4 shadow-2xl">
+            <div className="mb-4 flex items-center justify-between border-b pb-3"><div><p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">R Club Reencontro</p><p className="font-bold">Menu administrativo</p></div><button type="button" onClick={()=>setMobileMenuOpen(false)} aria-label="Fechar menu" className="rounded-lg p-2 hover:bg-slate-100"><X size={21}/></button></div>
+            {renderNavigation()}
+          </aside>
+        </div>}
         <main className="min-w-0 flex-1 px-4 py-6">
           <div className="mb-6 flex items-center justify-between"><h2 className="text-2xl font-bold">{labels[tab]}</h2>{editable&&<button onClick={save} disabled={saving} className="rounded-xl bg-emerald-900 px-4 py-2 font-semibold text-white">{saving?"A guardar…":"Guardar alterações"}</button>}</div>
           {tab==="dashboard"&&<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"><div className="rounded-2xl border bg-white p-5"><p className="text-sm text-slate-500">Total pedidos</p><p className="text-3xl font-bold">{orderRows.length}</p></div><div className="rounded-2xl border bg-white p-5"><p className="text-sm text-slate-500">Recebidos</p><p className="text-3xl font-bold">{orderCount("Recebido")}</p></div><div className="rounded-2xl border bg-white p-5"><p className="text-sm text-slate-500">Em preparação</p><p className="text-3xl font-bold">{orderCount("Em preparação")}</p></div><div className="rounded-2xl border bg-white p-5"><p className="text-sm text-slate-500">Prontos</p><p className="text-3xl font-bold">{orderCount("Pronto")}</p></div><button onClick={()=>setTab("pedidos")} className="rounded-xl bg-orange-500 px-5 py-3 font-semibold text-white sm:col-span-2 lg:col-span-4">Abrir gestão de pedidos</button></div>}
