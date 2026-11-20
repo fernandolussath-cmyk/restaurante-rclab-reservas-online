@@ -102,13 +102,14 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const isAdminRoute = pathname.startsWith("/gestao-rclub");
+  const isMenuOnlyRoute = pathname === "/menu";
   return (
     <QueryClientProvider client={queryClient}>
       <div className={isAdminRoute ? "min-h-screen" : "site-shell flex min-h-screen flex-col"}>
-        {!isAdminRoute && <Header />}
+        {!isAdminRoute && !isMenuOnlyRoute && <Header />}
         <main className="flex-1"><Outlet /></main>
-        {!isAdminRoute && <Footer />}
-        {!isAdminRoute && <WhatsAppFab />}
+        {!isAdminRoute && !isMenuOnlyRoute && <Footer />}
+        {!isAdminRoute && !isMenuOnlyRoute && <WhatsAppFab />}
       </div>
     </QueryClientProvider>
   );
