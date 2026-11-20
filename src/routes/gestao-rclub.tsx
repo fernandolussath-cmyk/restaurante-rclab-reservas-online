@@ -6,7 +6,7 @@ import {
   Plus, RefreshCw, Save, Trash2, Utensils, X, Menu as MenuIcon, ChevronDown,
 } from "lucide-react";
 import { toast } from "sonner";
-import { adminLogin, adminWriteSheet, adminGetOrders, adminUpdateOrderStatus } from "@/lib/admin.functions";
+import { adminLogin, adminWriteSheet, adminGetOrders, adminUpdateOrderStatus, adminMarkOrderPaid } from "@/lib/admin.functions";
 import { adminWriteMenuSheet } from "@/lib/admin-menu.functions";
 import { adminUploadImage } from "@/lib/admin-upload.functions";
 import { announcementsQueryOptions, eventsQueryOptions, menuQueryOptions, recreationQueryOptions } from "@/lib/queries";
@@ -27,7 +27,7 @@ export const Route = createFileRoute("/gestao-rclub")({
   component: AdminPage,
 });
 
-type Tab = "dashboard" | "pedidos" | "categorias" | "produtos" | "menu" | "eventos" | "anuncios" | "recreacao" | "qr" | "equipa" | "clientes" | "fidelidade" | "cupons" | "relatorios" | "exportacoes" | "faturas" | "planos" | "conta" | "caixa" | "configuracoes";
+type Tab = "dashboard" | "pedidos" | "categorias" | "produtos" | "menu" | "eventos" | "anuncios" | "recreacao" | "qr" | "equipa" | "clientes" | "fidelidade" | "cupons" | "relatorios" | "exportacoes" | "financas" | "faturas" | "planos" | "conta" | "caixa" | "configuracoes";
 
 function AdminPage() {
   const [token, setToken] = useState("");
@@ -138,7 +138,7 @@ function AdminPage() {
     {title:"Operacional",items:[["qr","QR Mesas"],["equipa","Equipe"]]},
     {title:"Marketing",items:[["clientes","Clientes"],["fidelidade","Fidelidade"],["cupons","Cupons"]]},
     {title:"Dados",items:[["relatorios","Relatórios"],["exportacoes","Exportações"]]},
-    {title:"Financeiro",items:[["faturas","Faturas/Vendas"],["planos","Planos"],["conta","Conta Corrente"],["caixa","Caixa"]]},
+    {title:"Financeiro",items:[["financas","Finanças"],["faturas","Faturas/Vendas"],["planos","Planos"],["conta","Conta Corrente"],["caixa","Caixa"]]},
   ];
   const toggleSection = (title:string) => setExpandedSections(current => current.includes(title) ? current.filter(item=>item!==title) : [...current,title]);
   const selectTab = (id:Tab) => { setTab(id); setMobileMenuOpen(false); };
@@ -166,7 +166,11 @@ function AdminPage() {
     return !!first && !["nº pedido","no pedido","pedido","número do pedido","numero do pedido","order number"].includes(first);
   });
   const orderCount=(status:string)=>orderRows.filter(({r})=>r[14]===status).length;
-  const labels:Record<string,string> = {dashboard:"Dashboard",pedidos:"Pedidos",categorias:"Categorias",produtos:"Produtos",menu:"Cardápios",eventos:"Eventos",anuncios:"Anúncios",recreacao:"Recreação",qr:"QR Mesas",equipa:"Equipe",clientes:"Clientes",fidelidade:"Fidelidade",cupons:"Cupons",relatorios:"Relatórios",exportacoes:"Exportações",faturas:"Faturas/Vendas",planos:"Planos",conta:"Conta Corrente",caixa:"Caixa",configuracoes:"Configurações"};
+  async function markOrderPaid(row:number){try{await adminMarkOrderPaid({data:{token,row}});await orders.refetch();toast.success("Pagamento registado com sucesso");}catch(e){toast.error(e instanceof Error?e.message:"Falha ao registar pagamento");}}
+  const paidOrderRows=orderRows.filter(({r})=>String(r[19]||"").toLowerCase()==="pago");
+  const paidTotal=paidOrderRows.reduce((sum,{r})=>sum+(Number(r[13])||0),0);
+
+  const labels:Record<string,string> = {dashboard:"Dashboard",pedidos:"Pedidos",categorias:"Categorias",produtos:"Produtos",menu:"Cardápios",eventos:"Eventos",anuncios:"Anúncios",recreacao:"Recreação",qr:"QR Mesas",equipa:"Equipe",clientes:"Clientes",fidelidade:"Fidelidade",cupons:"Cupons",relatorios:"Relatórios",exportacoes:"Exportações",financas:"Finanças",faturas:"Faturas/Vendas",planos:"Planos",conta:"Conta Corrente",caixa:"Caixa",configuracoes:"Configurações"};
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <Toaster position="top-center" richColors />
@@ -191,7 +195,19 @@ function AdminPage() {
         <main className="min-w-0 flex-1 px-4 py-6">
           <div className="mb-6 flex items-center justify-between"><h2 className="text-2xl font-bold">{labels[tab]}</h2>{editable&&<button onClick={save} disabled={saving} className="rounded-xl bg-emerald-900 px-4 py-2 font-semibold text-white">{saving?"A guardar…":"Guardar alterações"}</button>}</div>
           {tab==="dashboard"&&<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"><div className="rounded-2xl border bg-white p-5"><p className="text-sm text-slate-500">Total pedidos</p><p className="text-3xl font-bold">{orderRows.length}</p></div><div className="rounded-2xl border bg-white p-5"><p className="text-sm text-slate-500">Recebidos</p><p className="text-3xl font-bold">{orderCount("Recebido")}</p></div><div className="rounded-2xl border bg-white p-5"><p className="text-sm text-slate-500">Em preparação</p><p className="text-3xl font-bold">{orderCount("Em preparação")}</p></div><div className="rounded-2xl border bg-white p-5"><p className="text-sm text-slate-500">Prontos</p><p className="text-3xl font-bold">{orderCount("Pronto")}</p></div><button onClick={()=>setTab("pedidos")} className="rounded-xl bg-orange-500 px-5 py-3 font-semibold text-white sm:col-span-2 lg:col-span-4">Abrir gestão de pedidos</button></div>}
-          {tab==="pedidos"&&<section className="space-y-4">{orders.isLoading?<p>A carregar pedidos...</p>:orders.isError?<div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-6 text-red-800">{orders.error instanceof Error?orders.error.message:"Não foi possível consultar a folha de pedidos."}</div>:orderRows.length===0?<div className="rounded-2xl border bg-white p-8 text-center text-slate-500">Ainda não existem pedidos online registados.</div>:orderRows.slice().reverse().map(({r,row})=><article key={r[0]} className="rounded-2xl border bg-white p-4 shadow-sm"><div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-bold text-lg">#{r[0]}</h3><p className="text-sm text-slate-600">{r[1]||"Cliente na mesa"}{r[2]?" · "+r[2]:""}</p><p className="text-xs text-slate-500">{r[4]} · {r[5]} {r[6]}</p><div className="mt-2 flex flex-wrap gap-2"><span className={"rounded-full px-3 py-1 text-xs font-bold "+(r[16]==="Interno"?"bg-blue-100 text-blue-800":"bg-violet-100 text-violet-800")}>{r[16]||"Externo"}</span>{r[17]&&<span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold">Mesa {r[17]}</span>}{r[18]&&<span className="rounded-full bg-slate-100 px-3 py-1 text-xs">{r[18]}</span>}</div></div><div className="text-right"><p className="font-bold">{Number(r[13]||0).toLocaleString("pt-PT")} Kz</p><span className="rounded-full bg-orange-100 px-3 py-1 text-xs font-semibold">{r[14]||"Recebido"}</span></div></div><div className="mt-3 whitespace-pre-wrap rounded-lg bg-slate-50 p-3 text-sm">{r[10]}</div>{r[7]&&<p className="mt-2 text-sm">Entrega: {r[7]} {r[8]}</p>}{r[9]&&<p className="mt-2 text-sm">Observações: {r[9]}</p>}<div className="mt-4 flex flex-wrap gap-2">{(["Recebido","Em preparação","Pronto","Entregue","Cancelado"] as const).map(s=><button key={s} onClick={()=>changeOrderStatus(row,s)} className={`rounded-lg border px-3 py-2 text-xs font-semibold ${r[14]===s?"bg-orange-500 text-white":"hover:bg-slate-100"}`}>{s}</button>)}</div></article>)}</section>}
+          {tab==="pedidos"&&<section className="space-y-4">{orders.isLoading?<p>A carregar pedidos...</p>:orders.isError?<div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-6 text-red-800">{orders.error instanceof Error?orders.error.message:"Não foi possível consultar a folha de pedidos."}</div>:orderRows.length===0?<div className="rounded-2xl border bg-white p-8 text-center text-slate-500">Ainda não existem pedidos online registados.</div>:orderRows.slice().reverse().map(({r,row})=><article key={r[0]} className="rounded-2xl border bg-white p-4 shadow-sm"><div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-bold text-lg">#{r[0]}</h3><p className="text-sm text-slate-600">{r[1]||"Cliente na mesa"}{r[2]?" · "+r[2]:""}</p><p className="text-xs text-slate-500">{r[4]} · {r[5]} {r[6]}</p><div className="mt-2 flex flex-wrap gap-2"><span className={"rounded-full px-3 py-1 text-xs font-bold "+(r[16]==="Interno"?"bg-blue-100 text-blue-800":"bg-violet-100 text-violet-800")}>{r[16]||"Externo"}</span>{r[17]&&<span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold">Mesa {r[17]}</span>}{r[18]&&<span className="rounded-full bg-slate-100 px-3 py-1 text-xs">{r[18]}</span>}</div></div><div className="text-right"><p className="font-bold">{Number(r[13]||0).toLocaleString("pt-PT")} Kz</p><span className="rounded-full bg-orange-100 px-3 py-1 text-xs font-semibold">{r[14]||"Recebido"}</span></div></div><div className="mt-3 whitespace-pre-wrap rounded-lg bg-slate-50 p-3 text-sm">{r[10]}</div>{r[7]&&<p className="mt-2 text-sm">Entrega: {r[7]} {r[8]}</p>}{r[9]&&<p className="mt-2 text-sm">Observações: {r[9]}</p>}<div className="mt-3 flex flex-wrap items-center gap-2"><span className={`rounded-full px-3 py-1 text-xs font-bold ${String(r[19]||"").toLowerCase()==="pago"?"bg-emerald-100 text-emerald-800":"bg-amber-100 text-amber-800"}`}>{String(r[19]||"").toLowerCase()==="pago"?"Pago":"Pendente"}</span>{r[20]&&<span className="text-xs text-slate-500">Pago em: {new Date(r[20]).toLocaleString("pt-PT")}</span>}{String(r[19]||"").toLowerCase()!=="pago"&&<button type="button" onClick={()=>markOrderPaid(row)} className="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-800">Marcar como pago</button>}</div><div className="mt-4 flex flex-wrap gap-2">{(["Recebido","Em preparação","Pronto","Entregue","Cancelado"] as const).map(s=><button key={s} onClick={()=>changeOrderStatus(row,s)} className={`rounded-lg border px-3 py-2 text-xs font-semibold ${r[14]===s?"bg-orange-500 text-white":"hover:bg-slate-100"}`}>{s}</button>)}</div></article>)}</section>}
+          {tab==="financas"&&<section className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="rounded-2xl border bg-white p-5"><p className="text-sm text-slate-500">Total recebido</p><p className="mt-1 text-3xl font-bold text-emerald-700">{paidTotal.toLocaleString("pt-PT")} Kz</p></div>
+              <div className="rounded-2xl border bg-white p-5"><p className="text-sm text-slate-500">Pedidos pagos</p><p className="mt-1 text-3xl font-bold">{paidOrderRows.length}</p></div>
+            </div>
+            <div className="rounded-2xl border bg-white p-4"><h3 className="mb-3 text-lg font-bold">Relatório de pagamentos confirmados</h3>
+              {paidOrderRows.length===0?<p className="py-6 text-center text-sm text-slate-500">Ainda não existem pagamentos confirmados.</p>:<div className="space-y-3">{paidOrderRows.slice().reverse().map(({r})=><article key={r[0]} className="rounded-xl border p-4">
+                <div className="flex flex-wrap items-start justify-between gap-2"><div><p className="font-bold">Pedido #{r[0]}</p><p className="text-sm text-slate-600">{r[1]||"Cliente na mesa"}{r[2]?" · "+r[2]:""}</p><p className="text-xs text-slate-500">Pedido: {r[5]||"—"} {r[6]||""}</p></div><div className="text-right"><p className="font-bold text-emerald-700">{Number(r[13]||0).toLocaleString("pt-PT")} Kz</p><p className="text-xs text-slate-500">Pago: {r[20]?new Date(r[20]).toLocaleString("pt-PT"):"—"}</p></div></div>
+                <p className="mt-2 whitespace-pre-wrap rounded-lg bg-slate-50 p-3 text-sm">{r[10]}</p>
+              </article>)}</div>}
+            </div>
+          </section>}
           {tab==="categorias"&&<MenuEditor rows={menuRows} setRows={setMenuRows} token={token}/>}
           {tab==="produtos"&&<MenuEditor rows={menuRows} setRows={setMenuRows} token={token}/>}
           {tab==="menu"&&<MenuEditor rows={menuRows} setRows={setMenuRows} token={token}/>}
