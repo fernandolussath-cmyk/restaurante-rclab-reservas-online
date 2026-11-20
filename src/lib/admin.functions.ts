@@ -153,7 +153,7 @@ export const adminGetOrders=createServerFn({method:"POST"}).inputValidator(z.obj
  if(!res.ok)throw new Error("Não foi possível carregar pedidos.");
  const json=await res.json() as {values?:string[][]};return json.values||[];
 });
-export const adminUpdateOrderStatus=createServerFn({method:"POST"}).inputValidator(z.object({token:z.string().min(20),row:z.number().int().min(2),status:z.enum(["Recebido","Em preparação","Pronto","Entregue","Cancelado"])})).handler(async({data})=>{
+export const adminUpdateOrderStatus=createServerFn({method:"POST"}).inputValidator(z.object({token:z.string().min(20),row:z.number().int().min(1),status:z.enum(["Recebido","Em preparação","Pronto","Entregue","Cancelado"])})).handler(async({data})=>{
  if(!(await verifySession(data.token)))throw new Error("Sessão administrativa inválida ou expirada");
  const range=`Orders!O${data.row}:O${data.row}`;
  const res=await sheetRequest(range,"PUT",{range,majorDimension:"ROWS",values:[[data.status]]});
