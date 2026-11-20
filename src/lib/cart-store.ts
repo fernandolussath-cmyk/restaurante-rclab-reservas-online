@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { createJSONStorage, persist } from "zustand/middleware";
 
 export interface CartItem {
   id: string;
@@ -47,6 +47,25 @@ export const useCart = create<CartState>()(
       total: () => get().items.reduce((sum, i) => sum + i.price * i.quantity, 0),
       count: () => get().items.reduce((sum, i) => sum + i.quantity, 0),
     }),
-    { name: "rclub-cart" },
+    {
+      name: "rclub-cart",
+      storage: createJSONStorage(() => ({
+        getItem: (name) => {
+          const table = new URLSearchParams(window.location.search).get("mesa");
+          const scope = table ? "mesa-" + table : "externo";
+          return localStorage.getItem(name + ":" + scope);
+        },
+        setItem: (name, value) => {
+          const table = new URLSearchParams(window.location.search).get("mesa");
+          const scope = table ? "mesa-" + table : "externo";
+          localStorage.setItem(name + ":" + scope, value);
+        },
+        removeItem: (name) => {
+          const table = new URLSearchParams(window.location.search).get("mesa");
+          const scope = table ? "mesa-" + table : "externo";
+          localStorage.removeItem(name + ":" + scope);
+        },
+      })),
+    },
   ),
 );
