@@ -6,7 +6,7 @@ import {
   Plus, RefreshCw, Save, Trash2, Utensils, X,
 } from "lucide-react";
 import { toast } from "sonner";
-import { adminLogin, adminWriteSheet } from "@/lib/admin.functions";
+import { adminLogin, adminWriteSheet, adminGetOrders, adminUpdateOrderStatus } from "@/lib/admin.functions";
 import { adminWriteMenuSheet } from "@/lib/admin-menu.functions";
 import { adminUploadImage } from "@/lib/admin-upload.functions";
 import { announcementsQueryOptions, eventsQueryOptions, menuQueryOptions, recreationQueryOptions } from "@/lib/queries";
@@ -44,7 +44,7 @@ function AdminPage() {
   const menu = useQuery({ ...menuQueryOptions, enabled: !!token });
   const events = useQuery({ ...eventsQueryOptions, enabled: !!token });
   const announcements = useQuery({ ...announcementsQueryOptions, enabled: !!token });
-  const recreation = useQuery({ ...recreationQueryOptions, enabled: !!token });
+  const recreation = useQuery({ ...recreationQueryOptions, enabled: !!token });\n  const orders = useQuery({queryKey:["admin-orders"],queryFn:()=>adminGetOrders({data:{token}}),enabled:!!token,refetchInterval:15000});
   const [menuRows, setMenuRows] = useState<MenuItem[]>([]);
   const [eventRows, setEventRows] = useState<EventItem[]>([]);
   const [announcementRows, setAnnouncementRows] = useState<Announcement[]>([]);
@@ -137,7 +137,7 @@ function AdminPage() {
     {title:"Financeiro",items:[["faturas","Faturas/Vendas"],["planos","Planos"],["conta","Conta Corrente"],["caixa","Caixa"]]},
     {title:"",items:[["configuracoes","Configurações"]]},
   ];
-  const editable = ["menu","eventos","anuncios","recreacao"].includes(tab);
+  const editable = ["menu","eventos","anuncios","recreacao"].includes(tab);\n  async function changeOrderStatus(row:number,status:"Recebido"|"Em preparação"|"Pronto"|"Entregue"|"Cancelado"){try{await adminUpdateOrderStatus({data:{token,row,status}});await orders.refetch();toast.success("Estado do pedido actualizado");}catch(e){toast.error(e instanceof Error?e.message:"Falha ao actualizar pedido");}}\n  const orderRows=(orders.data||[]).map((r,i)=>({r,row:i+1})).filter(({r})=>r[0]);\n  const orderCount=(status:string)=>orderRows.filter(({r})=>r[14]===status).length;
   const labels:Record<string,string> = {dashboard:"Dashboard",pedidos:"Pedidos",categorias:"Categorias",produtos:"Produtos",menu:"Cardápios",eventos:"Eventos",anuncios:"Anúncios",recreacao:"Recreação",qr:"QR Mesas",equipa:"Equipe",clientes:"Clientes",fidelidade:"Fidelidade",cupons:"Cupons",relatorios:"Relatórios",exportacoes:"Exportações",faturas:"Faturas/Vendas",planos:"Planos",conta:"Conta Corrente",caixa:"Caixa",configuracoes:"Configurações"};
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
@@ -150,13 +150,18 @@ function AdminPage() {
           {sections.map(group=><div key={group.title} className="mb-5"><p className="mb-2 px-3 text-xs font-bold uppercase tracking-wider text-slate-400">{group.title}</p>{group.items.map(([id,label])=><button key={id} onClick={()=>setTab(id)} className={`mb-1 w-full rounded-xl px-3 py-3 text-left text-sm font-medium ${tab===id?"bg-orange-500 text-white":"text-slate-700 hover:bg-slate-100"}`}>{label}</button>)}</div>)}
           <button onClick={()=>setTab("eventos")} className="w-full rounded-lg px-3 py-2 text-left text-sm">Eventos</button><button onClick={()=>setTab("anuncios")} className="w-full rounded-lg px-3 py-2 text-left text-sm">Anúncios</button><button onClick={()=>setTab("recreacao")} className="w-full rounded-lg px-3 py-2 text-left text-sm">Recreação</button>
         </aside>
+        <div className="sticky top-[60px] z-20 flex gap-2 overflow-x-auto border-b bg-white p-2 md:hidden">{sections.flatMap(group=>group.items).map(([id,label])=><button key={id} onClick={()=>setTab(id)} className={`shrink-0 rounded-full px-3 py-2 text-xs font-semibold ${tab===id?"bg-orange-500 text-white":"bg-slate-100 text-slate-700"}`}>{label}</button>)}</div>
         <main className="min-w-0 flex-1 px-4 py-6">
           <div className="mb-6 flex items-center justify-between"><h2 className="text-2xl font-bold">{labels[tab]}</h2>{editable&&<button onClick={save} disabled={saving} className="rounded-xl bg-emerald-900 px-4 py-2 font-semibold text-white">{saving?"A guardar…":"Guardar alterações"}</button>}</div>
+          {tab==="dashboard"&&<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"><div className="rounded-2xl border bg-white p-5"><p className="text-sm text-slate-500">Total pedidos</p><p className="text-3xl font-bold">{orderRows.length}</p></div><div className="rounded-2xl border bg-white p-5"><p className="text-sm text-slate-500">Recebidos</p><p className="text-3xl font-bold">{orderCount("Recebido")}</p></div><div className="rounded-2xl border bg-white p-5"><p className="text-sm text-slate-500">Em preparação</p><p className="text-3xl font-bold">{orderCount("Em preparação")}</p></div><div className="rounded-2xl border bg-white p-5"><p className="text-sm text-slate-500">Prontos</p><p className="text-3xl font-bold">{orderCount("Pronto")}</p></div><button onClick={()=>setTab("pedidos")} className="rounded-xl bg-orange-500 px-5 py-3 font-semibold text-white sm:col-span-2 lg:col-span-4">Abrir gestão de pedidos</button></div>}
+          {tab==="pedidos"&&<section className="space-y-4">{orders.isLoading?<p>A carregar pedidos...</p>:orderRows.length===0?<div className="rounded-2xl border bg-white p-8 text-center text-slate-500">Ainda não existem pedidos online registados.</div>:orderRows.slice().reverse().map(({r,row})=><article key={r[0]} className="rounded-2xl border bg-white p-4 shadow-sm"><div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-bold text-lg">#{r[0]}</h3><p className="text-sm text-slate-600">{r[1]} · {r[2]}</p><p className="text-xs text-slate-500">{r[4]} · {r[5]} {r[6]}</p></div><div className="text-right"><p className="font-bold">{Number(r[13]||0).toLocaleString("pt-PT")} Kz</p><span className="rounded-full bg-orange-100 px-3 py-1 text-xs font-semibold">{r[14]||"Recebido"}</span></div></div><div className="mt-3 whitespace-pre-wrap rounded-lg bg-slate-50 p-3 text-sm">{r[10]}</div>{r[7]&&<p className="mt-2 text-sm">Entrega: {r[7]} {r[8]}</p>}{r[9]&&<p className="mt-2 text-sm">Observações: {r[9]}</p>}<div className="mt-4 flex flex-wrap gap-2">{(["Recebido","Em preparação","Pronto","Entregue","Cancelado"] as const).map(s=><button key={s} onClick={()=>changeOrderStatus(row,s)} className={`rounded-lg border px-3 py-2 text-xs font-semibold ${r[14]===s?"bg-orange-500 text-white":"hover:bg-slate-100"}`}>{s}</button>)}</div></article>)}</section>}
+          {tab==="categorias"&&<MenuEditor rows={menuRows} setRows={setMenuRows} token={token}/>}
+          {tab==="produtos"&&<MenuEditor rows={menuRows} setRows={setMenuRows} token={token}/>}
           {tab==="menu"&&<MenuEditor rows={menuRows} setRows={setMenuRows} token={token}/>}
           {tab==="eventos"&&<EventEditor rows={eventRows} setRows={setEventRows} token={token}/>}
           {tab==="anuncios"&&<AnnouncementEditor rows={announcementRows} setRows={setAnnouncementRows}/>}
           {tab==="recreacao"&&<RecreationEditor rows={recreationRows} setRows={setRecreationRows} token={token}/>}
-          {tab!=="menu"&&tab!=="eventos"&&tab!=="anuncios"&&tab!=="recreacao"&&<div className="rounded-2xl border bg-white p-6"><h3 className="text-lg font-semibold">{labels[tab]}</h3><p className="mt-2 text-slate-600">A área de {labels[tab].toLowerCase()} foi adicionada à navegação do painel. A ligação aos dados e operações desta secção será implementada na próxima etapa.</p></div>}
+          {tab!=="dashboard"&&tab!=="pedidos"&&tab!=="menu"&&tab!=="eventos"&&tab!=="anuncios"&&tab!=="recreacao"&&tab!=="categorias"&&tab!=="produtos"&&<div className="rounded-2xl border bg-white p-6"><h3 className="text-lg font-semibold">{labels[tab]}</h3><p className="mt-2 text-slate-600">Módulo disponível na navegação. A funcionalidade específica será implementada progressivamente.</p></div>}
         </main>
       </div>
     </div>
